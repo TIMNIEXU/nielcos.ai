@@ -2573,7 +2573,11 @@
     "nextStep": "Next step",
     "nextStepReview": "Request NIEL Customs AD/CVD review before shipment/entry.",
     "lastCheck": "Last regulatory check",
-    "checkedAt": "Screened at"
+    "checkedAt": "Screened at",
+    "rateHowTitle": "How to verify the cash-deposit rate",
+    "rateHowBody": "1) Confirm the product is in scope. 2) Get the producer and exporter legal names in English, spelled as in Commerce records. 3) Your customs broker checks the rate for that producer/exporter combination in ACE — that is the rate used at entry. 4) Cross-check the order and latest administrative review on ACCESS / Federal Register by case number. Unlisted producers pay the country-wide / all-others rate; deposits are estimates and final duties settle after administrative review.",
+    "rateAccessLink": "ACCESS case search",
+    "rateFrLink": "Federal Register search"
   },
   "drayage": {
     "title": "Drayage Order",

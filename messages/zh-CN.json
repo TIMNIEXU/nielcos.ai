@@ -2573,7 +2573,11 @@
     "nextStep": "下一步",
     "nextStepReview": "出货/报关前申请 NIEL Customs AD/CVD 审查。",
     "lastCheck": "法规最后核查",
-    "checkedAt": "筛查时间"
+    "checkedAt": "筛查时间",
+    "rateHowTitle": "如何核保证金率",
+    "rateHowBody": "1）先确认产品在 scope 内。2）拿到生产商和出口商的英文法定全称，拼写须与 Commerce 记录一致。3）由报关行在 ACE 里查该生产商/出口商组合的 cash deposit rate——那是申报时真正用的数。4）按案号在 ACCESS / Federal Register 核发令公告和最新行政复审。未被单独列名的厂家按 country-wide / all-others 率缴；保证金是预估，最终税额在行政复审清算后多退少补。",
+    "rateAccessLink": "ACCESS case search",
+    "rateFrLink": "Federal Register search"
   },
   "drayage": {
     "title": "拖柜下单",

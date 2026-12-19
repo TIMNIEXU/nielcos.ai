@@ -18,7 +18,7 @@ const KEYS = [
   "adCase", "cvdCase", "scopeMatch", "scopePotential", "scopeReview",
   "exclusionMatch", "exclusionNotEstablished", "verified",
   "evidenceTitle",
-  "scopeRisk", "rateStatus", "rateNotVerified", "rateNote",
+  "scopeRisk", "rateStatus", "rateNotVerified", "rateNote", "rateHowTitle", "rateHowBody", "rateAccessLink", "rateFrLink",
   "mfrExporterRate", "requiresVerification",
   "whyTitle",
   "recTitle", "recHumanReview", "recScopeReview", "recScreen", "recNoMatch",

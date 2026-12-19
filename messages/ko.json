@@ -2573,7 +2573,11 @@
     "nextStep": "다음 단계",
     "nextStepReview": "선적/통관 전 NIEL Customs AD/CVD 검토를 요청하세요.",
     "lastCheck": "최근 규제 확인",
-    "checkedAt": "스크리닝 시각"
+    "checkedAt": "스크리닝 시각",
+    "rateHowTitle": "현금보증금 세율 확인 방법",
+    "rateHowBody": "1) 제품이 scope에 포함되는지 확인. 2) 생산자와 수출자의 영문 법적 명칭(Commerce 기록과 동일한 철자) 확보. 3) 관세사가 ACE에서 해당 생산자/수출자 조합의 cash deposit rate 조회 — 신고 시 실제 적용되는 세율입니다. 4) 사건 번호로 ACCESS / Federal Register에서 명령과 최신 행정 재심 확인. 개별 기재되지 않은 생산자는 country-wide / all-others 세율이 적용되며, 보증금은 추정치이고 최종 세액은 행정 재심 정산 후 확정됩니다.",
+    "rateAccessLink": "ACCESS case search",
+    "rateFrLink": "Federal Register search"
   },
   "drayage": {
     "title": "드레이지 주문",

@@ -2573,7 +2573,11 @@
     "nextStep": "次のステップ",
     "nextStepReview": "船積/通関前にNIEL Customs AD/CVDレビューを依頼してください。",
     "lastCheck": "規制の最終確認",
-    "checkedAt": "スクリーニング時刻"
+    "checkedAt": "スクリーニング時刻",
+    "rateHowTitle": "現金保証金率の確認方法",
+    "rateHowBody": "1) 製品が scope 内か確認。2) 生産者と輸出者の英語の正式名称（Commerce の記録と一致する綴り）を入手。3) 通関業者が ACE でその生産者/輸出者の組み合わせの cash deposit rate を確認——申告時に使う率です。4) ケース番号で ACCESS / Federal Register の命令と最新の行政見直しを照合。個別に記載されていない生産者は country-wide / all-others 率が適用され、保証金は見積りで、最終税額は行政見直し後の清算で確定します。",
+    "rateAccessLink": "ACCESS case search",
+    "rateFrLink": "Federal Register search"
   },
   "drayage": {
     "title": "ドレージ注文",

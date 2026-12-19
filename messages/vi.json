@@ -2573,7 +2573,11 @@
     "nextStep": "Bước tiếp theo",
     "nextStepReview": "Yêu cầu NIEL Customs rà soát AD/CVD trước khi giao hàng/khai báo.",
     "lastCheck": "Lần kiểm tra pháp lý gần nhất",
-    "checkedAt": "Thời điểm sàng lọc"
+    "checkedAt": "Thời điểm sàng lọc",
+    "rateHowTitle": "Cách kiểm tra thuế suất ký quỹ",
+    "rateHowBody": "1) Xác nhận sản phẩm nằm trong scope. 2) Lấy tên pháp lý tiếng Anh của nhà sản xuất và nhà xuất khẩu, đúng chính tả như hồ sơ Commerce. 3) Đại lý hải quan tra cứu thuế suất ký quỹ cho tổ hợp nhà sản xuất/nhà xuất khẩu đó trong ACE — đó là thuế suất dùng khi khai báo. 4) Đối chiếu lệnh và đợt rà soát hành chính mới nhất trên ACCESS / Federal Register theo số vụ việc. Nhà sản xuất không được liệt kê riêng áp dụng thuế suất country-wide / all-others; ký quỹ là ước tính, thuế cuối cùng quyết toán sau rà soát hành chính.",
+    "rateAccessLink": "ACCESS case search",
+    "rateFrLink": "Federal Register search"
   },
   "drayage": {
     "title": "Đặt kéo container",

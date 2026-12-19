@@ -299,6 +299,25 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
           </div>
           <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">{t.rateNote}</p>
 
+          {result.matches.length > 0 && (
+            <div className="mt-4 rounded-2xl border border-line bg-white p-5">
+              <p className="text-[13px] font-bold text-ink">{t.rateHowTitle}</p>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-ink-soft">{t.rateHowBody}</p>
+              <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
+                {[...new Set(result.matches.flatMap((m) => (m.case_numbers ?? "").split("/").map((s) => s.trim()).filter(Boolean)))].slice(0, 6).map((cn) => (
+                  <span key={cn} className="flex gap-3">
+                    <a href="https://access.trade.gov/login.aspx" target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+                      {cn} · {t.rateAccessLink} →
+                    </a>
+                    <a href={`https://www.federalregister.gov/documents/search?conditions%5Bterm%5D=${encodeURIComponent(cn)}`} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+                      {cn} · {t.rateFrLink} →
+                    </a>
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           <dl className="mt-4 space-y-2.5 rounded-2xl border border-line bg-white p-5 text-[13.5px]">
             <div className="flex gap-3"><dt className="w-36 shrink-0 font-bold text-ink-soft">{t.mfrExporterRate}</dt><dd className="font-bold text-amber-700">{t.requiresVerification}</dd></div>
           </dl>
