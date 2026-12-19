@@ -168,7 +168,7 @@ export function checkAdCvdRisk(
 
     // Strong: product language directly overlaps the order's product language
     // (phrase hit), or HTS + keyword converge. Either => high-risk scope match.
-    const strong = phraseHit || (hit && overlap >= 0.5);
+    const strong = phraseHit || overlap >= 0.75 || (hit && overlap >= 0.5);
     const scope_match: ScopeMatch = hit || phraseHit ? "potential" : "review";
 
     // Layer 2: attach registry evidence by case number.
