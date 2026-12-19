@@ -306,7 +306,7 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[12.5px]">
                 {[...new Set(result.matches.flatMap((m) => (m.case_numbers ?? "").split("/").map((s) => s.trim()).filter(Boolean)))].slice(0, 6).map((cn) => (
                   <span key={cn} className="flex gap-3">
-                    <a href="https://access.trade.gov/login.aspx" target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
+                    <a href="https://access.trade.gov/adcvd" target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
                       {cn} · {t.rateAccessLink} →
                     </a>
                     <a href={`https://www.federalregister.gov/documents/search?conditions%5Bterm%5D=${encodeURIComponent(cn)}`} target="_blank" rel="noreferrer" className="font-semibold text-brand underline">
