@@ -51,7 +51,10 @@ const ZH_TERMS: [string, string][] = [
   ["集装箱底盘", "chassis subassemblies"], ["底盘", "chassis"],
   ["车架", "chassis"], ["啤酒桶", "refillable stainless steel kegs"],
   ["不锈钢桶", "stainless steel kegs"], ["陶瓷餐具", "ceramic tableware dinnerware"],
-  ["卧室家具", "wooden bedroom furniture"], ["阀门", "valve"],
+  ["卧室家具", "wooden bedroom furniture"],
+  ["纸浆餐盒", "thermoformed molded fiber products"], ["甘蔗渣餐盒", "thermoformed molded fiber products"],
+  ["一次性餐盒", "disposable containers thermoformed molded fiber"],
+  ["纸浆模塑", "thermoformed molded fiber"], ["阀门", "valve"],
   ["窗帘", "curtain"], ["发电机", "generator"],
 ];
 

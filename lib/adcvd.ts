@@ -114,6 +114,9 @@ const SYNONYMS: Record<string, string[]> = {
   bag: ["bag", "carrier"],
   sack: ["bag"],
   tube: ["tube", "pipe"],
+  pulp: ["thermoformed", "molded", "fiber"],
+  bagasse: ["thermoformed", "molded", "fiber"],
+  disposable: ["disposable"],
 };
 
 const GENERIC_TOKENS = new Set([
