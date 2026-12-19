@@ -24,9 +24,12 @@ function tokens(s: string): string[] {
     .filter((t) => t.length > 1);
 }
 
+import { expandZhTerms } from "./zhTerms";
+
 export function suggestHts(description: string, rows: HtsRow[], limit = 5): HtsCandidate[] {
-  const desc = description.toLowerCase();
-  const descTokens = new Set(tokens(description));
+  const expanded = expandZhTerms(description);
+  const desc = expanded.toLowerCase();
+  const descTokens = new Set(tokens(expanded));
   const scored: HtsCandidate[] = [];
 
   for (const r of rows) {
@@ -46,11 +49,18 @@ export function suggestHts(description: string, rows: HtsRow[], limit = 5): HtsC
         hits += 0.5;
       }
     }
-    if (hits === 0) continue;
-    // normalize by keyword count so small focused rows aren't drowned out
+    // Description token overlap: "Metal furniture of a kind used in
+    // offices" should beat a row that only shares the material word.
+    const rowDescTokens = new Set(tokens(r.description));
+    let descHits = 0;
+    for (const t of descTokens) if (rowDescTokens.has(t)) descHits += 1;
+    if (hits === 0 && descHits === 0) continue;
+    const coverage = descTokens.size ? descHits / Math.min(descTokens.size, 4) : 0;
     const score = Math.min(
       100,
-      Math.round((hits / Math.sqrt(kws.length)) * 28 + tokenHits * 6)
+      Math.round(
+        (hits / Math.sqrt(kws.length)) * 28 + tokenHits * 6 + descHits * 14 + coverage * 20
+      )
     );
     scored.push({ hts_no: r.hts_no, description: r.description, rate: r.general_rate, score });
   }

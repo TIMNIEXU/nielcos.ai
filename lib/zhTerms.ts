@@ -1,7 +1,7 @@
 /* Chinese trade terms -> English keywords, so rule engines that match
    English product language still work on Chinese free-text input. */
 const ZH_TERMS: [string, string][] = [
-  ["铝制家具", "aluminum furniture"], ["铝家具", "aluminum furniture"],
+  ["铝制家具", "metal furniture aluminum furniture"], ["铝家具", "aluminum furniture"],
   ["木制家具", "wooden furniture"], ["木家具", "wooden furniture"],
   ["家具", "furniture"], ["椅子", "chair"], ["桌子", "table"], ["沙发", "sofa"],
   ["床垫", "mattress"], ["橱柜", "cabinet"], ["浴室柜", "vanity cabinet"],
