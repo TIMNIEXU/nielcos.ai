@@ -125,26 +125,26 @@ export default async function HomePage({
           <Reveal delay={45}>
             <Link
               href={`/${locale}/landed-cost`}
-              className="group mx-auto mt-6 flex max-w-2xl items-center gap-4 rounded-2xl border border-brand/25 bg-white p-5 text-left shadow-card transition-all hover:-translate-y-1 hover:border-brand/50 hover:shadow-lg"
+              className="group mx-auto mt-8 flex max-w-4xl items-center gap-6 rounded-3xl border-2 border-brand/40 bg-white p-7 text-left shadow-[0_18px_44px_-14px_rgba(29,78,216,0.45)] transition-all hover:-translate-y-1 hover:border-brand hover:shadow-[0_24px_54px_-14px_rgba(29,78,216,0.55)] sm:p-9"
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand text-white">
-                <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+              <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-brand text-white sm:h-20 sm:w-20">
+                <svg viewBox="0 0 24 24" className="h-9 w-9 sm:h-11 sm:w-11" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
                   <path d="M3 3v18h18M8 17v-6M13 17V7M18 17v-3" />
                 </svg>
               </span>
               <span className="min-w-0 flex-1">
-                <span className="inline-flex items-center gap-1.5 text-[12px] font-bold text-brand">
-                  <span className="h-px w-4 bg-brand" />
+                <span className="inline-flex items-center gap-2 text-[15px] font-bold text-brand">
+                  <span className="h-0.5 w-6 bg-brand" />
                   {tl("eyebrow")}
                 </span>
-                <span className="mt-1 block text-[17px] font-bold text-ink">
+                <span className="mt-1.5 block text-[26px] leading-tight font-extrabold tracking-tight text-ink sm:text-[34px]">
                   {t("dutyCard.title")}
                 </span>
-                <span className="mt-0.5 block text-[13.5px] leading-snug text-muted">
+                <span className="mt-1.5 block text-[16px] leading-snug text-muted sm:text-[18px]">
                   {t("dutyCard.sub")}
                 </span>
               </span>
-              <span className="shrink-0 rounded-full bg-brand px-5 py-2.5 text-[14px] font-bold whitespace-nowrap text-white transition-all group-hover:bg-brand-deep">
+              <span className="shrink-0 rounded-full bg-brand px-8 py-4 text-[17px] font-bold whitespace-nowrap text-white shadow-[0_10px_24px_-8px_rgba(29,78,216,0.8)] transition-all group-hover:bg-brand-deep sm:text-[19px]">
                 {t("dutyCard.cta")}
               </span>
             </Link>
