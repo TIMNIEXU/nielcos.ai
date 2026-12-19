@@ -116,6 +116,12 @@ const SYNONYMS: Record<string, string[]> = {
   tube: ["tube", "pipe"],
 };
 
+const GENERIC_TOKENS = new Set([
+  "certain", "product", "part", "thereof", "type", "grade",
+  "plastic", "paper", "light", "steel", "aluminum", "wood", "wooden",
+  "metal", "glass", "rubber", "iron",
+]);
+
 const STOP = new Set([
   "the", "and", "of", "for", "a", "an", "from", "with", "to", "in", "on",
   "or", "by", "as", "at", "is", "are", "be", "this", "that", "it", "its",
@@ -182,7 +188,7 @@ export function checkAdCvdRisk(
         : kwTokens.filter((t) => inTokens.has(t)).length / kwTokens.length;
     const hit = htsHit(htsDigits, w.hts_prefix);
 
-    if (!(hit || phraseHit || overlap >= 0.5)) continue;
+    if (!(hit || phraseHit || (overlap >= 0.5 && kwTokens.some((t) => inTokens.has(t) && !GENERIC_TOKENS.has(t))))) continue;
 
     // Strong: product language directly overlaps the order's product language
     // (phrase hit), or HTS + keyword converge. Either => high-risk scope match.
@@ -237,11 +243,7 @@ export function checkAdCvdRisk(
       const hit = refs.some((r) => htsHit(htsDigits, r));
       /* Distinctive-token hit: user typed one specific word (tire, shrimp,
          quartz) that appears in the order's product name. */
-      const GENERIC = new Set([
-        "certain", "product", "part", "thereof", "type", "grade",
-        "plastic", "paper", "light", "steel", "aluminum", "wood", "wooden",
-        "metal", "glass", "rubber", "iron",
-      ]);
+      const GENERIC = GENERIC_TOKENS;
       const SHORT_OK = new Set(["bag", "rod", "bar", "oil", "tin", "zinc"]);
       const distinctive = nameTokens.some(
         (t) =>
