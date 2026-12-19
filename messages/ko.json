@@ -36,7 +36,7 @@
     "platform": "플랫폼",
     "rights": "© 2026 NIEL COS. 모든 권리 보유.",
     "tag": "AI 글로벌 무역 운영 시스템. 하나의 그룹. 하나의 글로벌 무역 솔루션.",
-    "chinaDesk": "중국 수입 데스크",
+    "chinaDesk": "글로벌 수입 데스크",
     "groupEyebrow": "NIEL Group의 일원",
     "groupNote": "하나의 그룹, 하나로 연결된 무역 네트워크.",
     "operatedBy": "이 웹사이트는 NIEL Group의 일부입니다.",
@@ -2326,10 +2326,10 @@
     "loading": "비교 중…"
   },
   "china": {
-    "metaTitle": "중국 → 미국 수입 가이드 | NIEL",
+    "metaTitle": "글로벌 → 미국 수입 가이드 | NIEL",
     "metaDesc": "중국에서 미국으로 수입하시나요? NIEL의 14단계 체크리스트를 따라가세요: HTS 분류, 관세 계산, 301/232조, AD/CVD 스크리닝, PGA 요건, 해상운임, 보험, bond, 드레이지, landed cost — 단계마다 무료 도구 제공.",
-    "eyebrow": "중국 → 미국 수입 데스크",
-    "title": "중국에서 수입하시나요? 여기서 시작하세요.",
+    "eyebrow": "글로벌 → 미국 수입 데스크",
+    "title": "미국으로 수입하시나요? 여기서 시작하세요.",
     "sub": "제품 아이디어부터 통관·납품까지 14단계. 각 단계마다 무료 NIEL 도구로 연결됩니다 — 예약할 준비가 될 때까지 계정이 필요 없습니다.",
     "heroSteps": "체크리스트 보기",
     "heroBook": "Book with NIEL",

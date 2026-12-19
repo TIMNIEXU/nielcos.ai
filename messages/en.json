@@ -36,7 +36,7 @@
     "platform": "Platform",
     "rights": "© 2026 NIEL COS. All rights reserved.",
     "tag": "The AI Global Trade Operating System. One group. One global trade solution.",
-    "chinaDesk": "China Import Desk",
+    "chinaDesk": "Global Import Desk",
     "groupEyebrow": "Part of NIEL Group",
     "groupNote": "One Group. One Connected Trade Network.",
     "operatedBy": "This website is part of NIEL Group.",
@@ -2326,10 +2326,10 @@
     "loading": "Comparing…"
   },
   "china": {
-    "metaTitle": "China to USA Import Guide | NIEL",
-    "metaDesc": "Importing from China to the USA? Follow NIEL's 14-step checklist: HTS classification, duty calculation, Section 301/232, AD/CVD screening, PGA requirements, freight, insurance, customs bond, drayage and landed cost — every step linked to a free tool.",
-    "eyebrow": "China → USA Import Desk",
-    "title": "Importing from China? Start here.",
+    "metaTitle": "Global Import Guide | NIEL",
+    "metaDesc": "Importing to the USA from anywhere in the world? Follow NIEL's 14-step checklist: HTS classification, duty calculation, Section 301/232, AD/CVD screening, PGA requirements, freight, insurance, customs bond, drayage and landed cost — every step linked to a free tool.",
+    "eyebrow": "Global → USA Import Desk",
+    "title": "Importing to the USA? Start here.",
     "sub": "Fourteen steps from product idea to cleared, delivered goods. Every step links to a free NIEL tool — no account needed until you're ready to book.",
     "heroSteps": "Start the checklist",
     "heroBook": "Book with NIEL",
