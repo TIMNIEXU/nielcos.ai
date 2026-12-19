@@ -119,7 +119,7 @@ const SYNONYMS: Record<string, string[]> = {
 const GENERIC_TOKENS = new Set([
   "certain", "product", "part", "thereof", "type", "grade",
   "plastic", "paper", "light", "steel", "aluminum", "wood", "wooden",
-  "metal", "glass", "rubber", "iron",
+  "metal", "glass", "rubber", "iron", "ceramic",
 ]);
 
 const STOP = new Set([

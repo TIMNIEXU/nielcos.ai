@@ -35,10 +35,13 @@ const ZH_TERMS: [string, string][] = [
 ];
 
 export function expandZhTerms(text: string): string {
-  let extra = "";
-  for (const [zh, en] of ZH_TERMS) {
-    if (text.includes(zh)) extra += ` ${en}`;
-  }
+  const matched = ZH_TERMS.filter(([zh]) => text.includes(zh));
+  // Longest-match wins: 阀门 suppresses 门, 窗帘 suppresses 窗, 陶瓷餐具
+  // suppresses 陶瓷/餐具 — substring terms must not leak extra keywords.
+  const kept = matched.filter(
+    ([zh]) => !matched.some(([other]) => other !== zh && other.includes(zh))
+  );
+  const extra = kept.map(([, en]) => en).join(" ");
   return extra ? `${text} ${extra}` : text;
 }
 
@@ -52,4 +55,25 @@ export const ZH_COUNTRIES: [string, string][] = [
   ["加拿大", "Canada"], ["土耳其", "Turkey"], ["巴西", "Brazil"],
   ["柬埔寨", "Cambodia"], ["斯里兰卡", "Sri Lanka"], ["缅甸", "Myanmar"],
   ["英国", "United Kingdom"], ["荷兰", "Netherlands"],
+  ["塑料袋", "polyethylene retail carrier bags"], ["购物袋", "polyethylene carrier bags shopping bags"],
+  ["聚乙烯袋", "polyethylene carrier bags"], ["钢筋", "steel concrete reinforcing bars rebar"],
+  ["轮毂", "wheels"], ["浮法玻璃", "float glass"], ["铝箔", "aluminum foil"],
+  ["柠檬酸", "citric acid"], ["不锈钢水槽", "drawn stainless steel sinks"],
+  ["水槽", "stainless steel sinks"], ["土工格栅", "biaxial integral geogrid"],
+  ["钢格栅", "steel grating"], ["钢制货架", "steel racks shelving"],
+  ["货架", "steel racks shelving"], ["冷轧钢板", "cold-rolled steel flat products"],
+  ["热轧钢板", "hot-rolled carbon steel flat products"],
+  ["镀锌钢板", "corrosion-resistant steel products"],
+  ["铸铁管", "cast iron soil pipe"], ["钢丝绳", "prestressed concrete steel wire strand"],
+  ["钢丝", "steel wire rod"], ["衣架", "steel wire garment hangers"],
+  ["丝杆", "steel threaded rod"], ["螺纹钢杆", "steel threaded rod"],
+  ["亚硝酸钠", "sodium nitrite"], ["回形针", "paper clips"],
+  ["塑料装饰带", "plastic decorative ribbon"], ["装饰带", "decorative ribbon"],
+  ["蜡烛", "petroleum wax candles"], ["铝电缆", "aluminum wire cable"],
+  ["电缆", "wire cable"], ["拖车", "van-type trailers"], ["挂车", "trailers"],
+  ["集装箱底盘", "chassis subassemblies"], ["底盘", "chassis"],
+  ["车架", "chassis"], ["啤酒桶", "refillable stainless steel kegs"],
+  ["不锈钢桶", "stainless steel kegs"], ["陶瓷餐具", "ceramic tableware dinnerware"],
+  ["卧室家具", "wooden bedroom furniture"], ["阀门", "valve"],
+  ["窗帘", "curtain"], ["发电机", "generator"],
 ];
