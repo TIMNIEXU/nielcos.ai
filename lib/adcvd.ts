@@ -100,6 +100,20 @@ const SYNONYMS: Record<string, string[]> = {
   honey: ["honey"],
   extrusion: ["extrusion"],
   heatsink: ["heat", "sink", "extrusion"],
+  aluminium: ["aluminum"],
+  profile: ["extrusion"],
+  porcelain: ["ceramic"],
+  countertop: ["quartz", "surface"],
+  slab: ["quartz", "surface"],
+  plank: ["flooring", "multilayered"],
+  spc: ["flooring"],
+  vinyl: ["flooring"],
+  laminate: ["flooring"],
+  wheel: ["wheel"],
+  rim: ["wheel"],
+  bag: ["bag", "carrier"],
+  sack: ["bag"],
+  tube: ["tube", "pipe"],
 };
 
 const STOP = new Set([
@@ -222,9 +236,17 @@ export function checkAdCvdRisk(
       const hit = refs.some((r) => htsHit(htsDigits, r));
       /* Distinctive-token hit: user typed one specific word (tire, shrimp,
          quartz) that appears in the order's product name. */
-      const GENERIC = new Set(["certain", "product", "part", "thereof", "type", "grade"]);
+      const GENERIC = new Set([
+        "certain", "product", "part", "thereof", "type", "grade",
+        "plastic", "paper", "light", "steel", "aluminum", "wood", "wooden",
+        "metal", "glass", "rubber", "iron",
+      ]);
+      const SHORT_OK = new Set(["bag", "rod", "bar", "oil", "tin", "zinc"]);
       const distinctive = nameTokens.some(
-        (t) => inTokens.has(t) && !GENERIC.has(t) && t.length >= 4
+        (t) =>
+          inTokens.has(t) &&
+          !GENERIC.has(t) &&
+          (t.length >= 4 || SHORT_OK.has(t))
       );
       if (!(hit || overlap >= 0.5 || distinctive)) continue;
       const strong = overlap >= 0.75 || (hit && overlap >= 0.5);
@@ -242,6 +264,7 @@ export function checkAdCvdRisk(
         evidence: [ev],
       });
       (matches[matches.length - 1] as AdCvdMatch & { _strong?: boolean })._strong = strong;
+      (matches[matches.length - 1] as AdCvdMatch & { _overlap?: number })._overlap = overlap;
     }
   }
 
@@ -251,7 +274,10 @@ export function checkAdCvdRisk(
     if (sa !== sb) return sa - sb;
     const ra = a.scope_match === "potential" ? 0 : 1;
     const rb = b.scope_match === "potential" ? 0 : 1;
-    return ra - rb;
+    if (ra !== rb) return ra - rb;
+    const oa = (a as AdCvdMatch & { _overlap?: number })._overlap ?? 0;
+    const ob = (b as AdCvdMatch & { _overlap?: number })._overlap ?? 0;
+    return ob - oa;
   });
 
   let risk: RiskLevel = "no_case";
@@ -317,7 +343,7 @@ export function checkAdCvdRisk(
     manufacturer: input.manufacturer?.trim() || null,
     exporter: input.exporter?.trim() || null,
     matches: matches.slice(0, 12).map(({ ...m }) => {
-      const { _strong, ...rest } = m as AdCvdMatch & { _strong?: boolean };
+      const { _strong, _overlap, ...rest } = m as AdCvdMatch & { _strong?: boolean; _overlap?: number };
       return rest;
     }),
     why,
