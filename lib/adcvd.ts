@@ -112,7 +112,11 @@ export function normOrigin(s: string): string {
 }
 
 function singularize(w: string): string {
-  return w.replace(/ies$/, "y").replace(/(?<![s])s$/, "");
+  if (w.endsWith("ies")) return w.slice(0, -3) + "y";
+  if (/(sses|shes|ches|xes|zes)$/.test(w)) return w.slice(0, -2);
+  if (w.endsWith("ses")) return w.slice(0, -1);
+  if (w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1);
+  return w;
 }
 
 function tokens(s: string): string[] {
