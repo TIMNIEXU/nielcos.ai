@@ -7,7 +7,9 @@
       "name": "姓名",
       "note": "更習慣郵件？直接寫信給我們 — 一個工作日內回覆。",
       "sub": "介紹一下您的業務，我們會爲您量身定製演示。",
-      "submit": "發送請求", "sent": "已收到您的請求，我們會在一個工作日內回覆。", "fallback": "自動發送失敗，已為您打開郵件客戶端，請在那裡點發送。",
+      "submit": "發送請求",
+      "sent": "已收到您的請求，我們會在一個工作日內回覆。",
+      "fallback": "自動發送失敗，已為您打開郵件客戶端，請在那裡點發送。",
       "title": "預約演示"
     },
     "hero": {
@@ -2492,9 +2494,9 @@
     "enterpriseLink": "了解企業版 NIEL COS →"
   },
   "adcvd": {
-    "eyebrow": "反傾銷/反補貼觀察清單",
+    "eyebrow": "現行反傾銷/反補貼稅令",
     "title": "受美國反傾銷與反補貼稅影響的產品",
-    "sub": "精選高風險產品–原產地組合清單，這些產品已有 AD/CVD 稅令在執行。免費，無需登錄。",
+    "sub": "美國全部現行反傾銷與反補貼稅令，含每令列明的 HTS 稅號。免費，無需登入。",
     "searchPh": "搜尋產品或 HTS…",
     "originAll": "全部原產國",
     "typeAll": "反傾銷 & 反補貼",
@@ -2504,9 +2506,11 @@
     "colType": "案件類型",
     "colStatus": "狀態",
     "empty": "沒有符合篩選條件的條目。",
-    "count": "觀察清單共 %N% 項產品",
-    "disclaimer": "本清單為精選高風險觀察名單，並非完整的 AD/CVD 資料庫。適用範圍、稅率與排除條款會變化；報價前請務必在 IA ACCESS（access.trade.gov）或諮詢持牌報關行核實最新範圍。",
-    "checkRate": "查詢您的產品稅率 →"
+    "count": "現行稅令共 %N% 項",
+    "disclaimer": "資料來自 Commerce 在 Federal Register 的公告普查。令中 HTS 稅號僅為方便與海關用途列示——定案的是 scope 文字描述，未列稅號下的貨物也可能被覆蓋。報價前請在 IA ACCESS（access.trade.gov）或諮詢持牌報關行核實最新範圍。",
+    "checkRate": "查詢您的產品稅率 →",
+    "loadMore": "載入更多",
+    "htsCodes": "共 %N% 個稅號"
   },
   "adcvdchecker": {
     "eyebrow": "免費工具",

@@ -7,7 +7,9 @@
       "name": "Full name",
       "note": "Prefer email? Write to us directly — we reply within one business day.",
       "sub": "Tell us about your operation and we'll tailor the walkthrough.",
-      "submit": "Send request", "sent": "Request received — we'll reply within one business day.", "fallback": "Couldn't send it automatically, so your email app is open instead — please press send there.",
+      "submit": "Send request",
+      "sent": "Request received — we'll reply within one business day.",
+      "fallback": "Couldn't send it automatically, so your email app is open instead — please press send there.",
       "title": "Request a demo"
     },
     "hero": {
@@ -2492,9 +2494,9 @@
     "enterpriseLink": "Explore NIEL COS for enterprise →"
   },
   "adcvd": {
-    "eyebrow": "AD/CVD watchlist",
+    "eyebrow": "AD/CVD orders in effect",
     "title": "Products under U.S. anti-dumping & countervailing duties.",
-    "sub": "A curated watchlist of high-risk product–origin corridors with AD/CVD orders in place. Free, no login required.",
+    "sub": "Every U.S. antidumping and countervailing duty order currently in effect, with the HTS numbers listed in each order. Free, no login required.",
     "searchPh": "Search product or HTS…",
     "originAll": "All origins",
     "typeAll": "AD & CVD",
@@ -2504,9 +2506,11 @@
     "colType": "Case type",
     "colStatus": "Status",
     "empty": "No entries match your filters.",
-    "count": "%N% products on the watchlist",
-    "disclaimer": "Curated watchlist of known high-risk corridors — not a complete AD/CVD database. Scope, rates and exclusions change; always verify the current scope at IA ACCESS (access.trade.gov) or with a licensed customs broker before quoting.",
-    "checkRate": "Check duty rates for your product →"
+    "count": "%N% orders in effect",
+    "disclaimer": "Census from Commerce Federal Register notices. HTS numbers are listed in each order for convenience and customs purposes only — the written scope description is dispositive, and goods under unlisted HTS numbers can still be covered. Verify current scope at IA ACCESS (access.trade.gov) or with a licensed customs broker before quoting.",
+    "checkRate": "Check duty rates for your product →",
+    "loadMore": "Load more",
+    "htsCodes": "%N% codes"
   },
   "adcvdchecker": {
     "eyebrow": "Free tool",

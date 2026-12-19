@@ -5,7 +5,9 @@
       "email": "Email công việc",
       "message": "Bạn đang cử động phần nào, và chỗ nào bị đau?",
       "name": "Họ và tên",
-      "note": "Bạn thích liên hệ qua email hơn? Hãy gửi email trực tiếp cho chúng tôi — chúng tôi sẽ trả lời trong vòng một ngày làm việc.", "sent": "Đã nhận được yêu cầu của quý vị — chúng tôi sẽ trả lời trong vòng một ngày làm việc.", "fallback": "Không thể gửi tự động, ứng dụng email của quý vị đã được mở — vui lòng nhấn gửi ở đó.",
+      "note": "Bạn thích liên hệ qua email hơn? Hãy gửi email trực tiếp cho chúng tôi — chúng tôi sẽ trả lời trong vòng một ngày làm việc.",
+      "sent": "Đã nhận được yêu cầu của quý vị — chúng tôi sẽ trả lời trong vòng một ngày làm việc.",
+      "fallback": "Không thể gửi tự động, ứng dụng email của quý vị đã được mở — vui lòng nhấn gửi ở đó.",
       "sub": "Hãy cho chúng tôi biết về quy trình hoạt động của quý vị và chúng tôi sẽ thiết kế hướng dẫn phù hợp với nhu cầu của quý vị.",
       "submit": "Gửi yêu cầu",
       "title": "Yêu cầu bản demo"
@@ -2492,9 +2494,9 @@
     "enterpriseLink": "Khám phá NIEL COS cho doanh nghiệp →"
   },
   "adcvd": {
-    "eyebrow": "Danh sách theo dõi AD/CVD",
+    "eyebrow": "Lệnh AD/CVD đang có hiệu lực",
     "title": "Sản phẩm chịu thuế chống bán phá giá & chống trợ cấp của Hoa Kỳ.",
-    "sub": "Danh sách chọn lọc các cặp sản phẩm–xuất xứ rủi ro cao đang có lệnh AD/CVD. Miễn phí, không cần đăng nhập.",
+    "sub": "Toàn bộ lệnh thuế chống bán phá giá và chống trợ cấp của Hoa Kỳ đang có hiệu lực, kèm mã HTS liệt kê trong mỗi lệnh. Miễn phí, không cần đăng nhập.",
     "searchPh": "Tìm sản phẩm hoặc HTS…",
     "originAll": "Mọi xuất xứ",
     "typeAll": "AD & CVD",
@@ -2504,9 +2506,11 @@
     "colType": "Loại vụ",
     "colStatus": "Trạng thái",
     "empty": "Không có mục nào khớp bộ lọc.",
-    "count": "%N% sản phẩm trong danh sách theo dõi",
-    "disclaimer": "Đây là danh sách chọn lọc các nhóm rủi ro cao đã biết — không phải cơ sở dữ liệu AD/CVD đầy đủ. Phạm vi, thuế suất và miễn trừ thay đổi; luôn kiểm tra phạm vi hiện hành tại IA ACCESS (access.trade.gov) hoặc với môi giới hải quan trước khi báo giá.",
-    "checkRate": "Tra thuế suất cho sản phẩm của bạn →"
+    "count": "%N% lệnh đang có hiệu lực",
+    "disclaimer": "Dữ liệu tổng hợp từ thông báo của Commerce trên Federal Register. Mã HTS trong lệnh chỉ liệt kê để tiện tra cứu và hải quan — mô tả phạm vi (scope) bằng văn bản mới là căn cứ quyết định, hàng thuộc mã HTS không liệt kê vẫn có thể bị bao phủ. Hãy kiểm chứng phạm vi hiện hành tại IA ACCESS (access.trade.gov) hoặc với đại lý hải quan được cấp phép trước khi báo giá.",
+    "checkRate": "Tra thuế suất cho sản phẩm của bạn →",
+    "loadMore": "Tải thêm",
+    "htsCodes": "%N% mã"
   },
   "adcvdchecker": {
     "eyebrow": "Công cụ miễn phí",
