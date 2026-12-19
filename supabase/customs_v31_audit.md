@@ -5,7 +5,7 @@
 - **852 cases** upserted into `ad_cvd_cases`: 605 AD / 247 CVD, 75 origin countries
   (China 274, India 89, South Korea 49, Vietnam 40, Taiwan 39, Türkiye 37).
   Matches the public "≈850 orders in force" figure.
-- **HTS coverage 578/852 (67.8%)**; 274 cases `hts_references` NULL (hts_missing, see below).
+- **HTS coverage 695/852 (81.6%)** after the 2026-12-19 offline backfill (was 578/852); 157 cases `hts_references` NULL (hts_missing, see below).
 - SQL is re-runnable; human-curated fields (scope_summary, exclusions,
   included_products, scope_text_original, verification_status) are never overwritten,
   and country/product_name of `verified` rows are preserved.
@@ -42,13 +42,21 @@ mentions in the scope text, cut at the "provided for convenience" sentence;
 windows preceded by exclusion language were skipped. Formats handled include
 `7604.21.00.10` and `8607.30.1000`.
 
-**Gap:** FR returned HTTP 429 partway through full-text retrieval; per rate-limit
-policy fetching stopped. 274 cases therefore have no HTS list yet — mostly cases
-whose candidate notices are 2024+ documents that were not yet cached. This is a
-retrieval gap, not evidence the orders lack HTS lists. To fill later (after the
-rate limit clears): `cd ~/workspace/adcvd-full && python3 fetch_raw.py &&
-python3 extract_hts2.py && python3 gen_sql.py`, then re-run the SQL (idempotent;
-`hts_references` only fills where previously NULL or replaces machine values).
+**Gap + 2026-12-19 backfill:** FR returned HTTP 429 partway through full-text
+retrieval; per rate-limit policy fetching stopped, leaving 274 cases without an
+HTS list. Diagnosis next morning (no new FR requests): every docket-matched
+candidate notice was already cached — 126 of the 274 had no docket-matched
+notice in the metadata pull at all, and most of the rest listed codes *before*
+the HTSUS mention ("classifiable under subheadings X, Y of the Harmonized
+Tariff Schedule..."), which the forward-only extractor missed.
+`extract_hts3.py` adds a backward window anchored on classifiable/classified
+phrasing plus title+country-matched cached notices for no-docket cases:
+**+117 cases, 578 -> 695/852 (81.6%)**, spot-checked (ferrosilicon 7202.21/29,
+sodium nitrite 2834.10.1000, paper clips 8305.90.3010, wire rod 35 codes,
+C-555-003 Cambodia solar 8541.42/43). Remaining 157 NULL is a retrieval/
+incorporation-by-reference gap, not evidence the orders lack HTS lists; filling
+them needs fresh FR full-text fetches for the no-docket cases once rate limits
+allow. SQL is idempotent either way.
 
 Known extraction noise: a code cited for an excluded product can occasionally be
 captured if the exclusion sentence also mentions subject merchandise (e.g.
