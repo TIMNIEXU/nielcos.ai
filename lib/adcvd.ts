@@ -213,6 +213,7 @@ export function checkAdCvdRisk(
     });
     // stash signal strength for ranking (non-enumerable not needed; recompute below)
     (matches[matches.length - 1] as AdCvdMatch & { _strong?: boolean })._strong = strong;
+    (matches[matches.length - 1] as AdCvdMatch & { _overlap?: number })._overlap = overlap;
   }
 
   /* Layer 1b: full census (ad_cvd_cases, customs_v31) — match product
@@ -248,7 +249,7 @@ export function checkAdCvdRisk(
           !GENERIC.has(t) &&
           (t.length >= 4 || SHORT_OK.has(t))
       );
-      if (!(hit || overlap >= 0.5 || distinctive)) continue;
+      if (!(hit || distinctive || (overlap >= 0.5 && nameTokens.some((t) => inTokens.has(t) && !GENERIC.has(t))))) continue;
       const strong = overlap >= 0.75 || (hit && overlap >= 0.5);
       matches.push({
         product_keyword: ev.product_name,
