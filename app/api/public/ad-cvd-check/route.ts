@@ -3,6 +3,7 @@ import { checkRate, clientIpHash } from "@/lib/rateLimit";
 import { fetchWatchEntries } from "@/lib/adcvdData";
 import { fetchRegistryEvidence } from "@/lib/adcvdRegistry";
 import { checkAdCvdRisk } from "@/lib/adcvd";
+import { expandZhTerms, ZH_COUNTRIES } from "@/lib/zhTerms";
 
 /* GET /api/public/ad-cvd-check?product=aluminum+heat+sink&origin=China&hts=761699&manufacturer=X&exporter=Y
    Public AD/CVD risk screening. Deterministic, no LLM.
@@ -18,7 +19,10 @@ export async function GET(req: NextRequest) {
   if (!product) {
     return NextResponse.json({ ok: false, error: "product_required" }, { status: 400 });
   }
-  const origin = (q.get("origin") ?? "").trim().slice(0, 60);
+  let origin = (q.get("origin") ?? "").trim().slice(0, 60);
+  for (const [zh, en] of ZH_COUNTRIES) {
+    if (origin.includes(zh) || (!origin && product.includes(zh))) { origin = en; break; }
+  }
   const hts = (q.get("hts") ?? "").trim().slice(0, 20);
   const manufacturer = (q.get("manufacturer") ?? "").trim().slice(0, 120);
   const exporter = (q.get("exporter") ?? "").trim().slice(0, 120);
@@ -34,7 +38,7 @@ export async function GET(req: NextRequest) {
   const result = checkAdCvdRisk(
     rows,
     {
-      product,
+      product: expandZhTerms(product),
       origin,
       hts,
       manufacturer,

@@ -9,6 +9,7 @@ import { IMPORT_BOX_TOOLS, runTool } from "@/lib/ai/tools";
 import { suggestHts, matchPga } from "@/lib/hts";
 import { suggestAdditionalDuties, type DutyRule } from "@/lib/additionalDuties";
 import { fetchRefTable } from "@/lib/dutyData";
+import { expandZhTerms, ZH_COUNTRIES } from "@/lib/zhTerms";
 
 /* POST /api/ai/import-box — GRI-001 V2, public, no login.
    Body: JSON { text, locale } or multipart { text?, locale?, file? }.
@@ -241,6 +242,9 @@ const COUNTRIES = [
 ];
 
 function parseOrigin(q: string): string {
+  for (const [zh, en] of ZH_COUNTRIES) {
+    if (q.includes(zh)) return en;
+  }
   for (const c of COUNTRIES) {
     if (new RegExp(`\\b${c.replace(/ /g, "\\s+")}\\b`, "i").test(q)) {
       return c === "Korea" ? "South Korea" : c;
@@ -250,9 +254,14 @@ function parseOrigin(q: string): string {
 }
 
 function parseValue(q: string): number | null {
+  const wan = q.match(/([\d,]+(?:\.\d+)?)\s*万\s*(?:美元|美金|USD)?/i);
+  if (wan) {
+    const v = Number(wan[1].replace(/,/g, "")) * 10000;
+    if (Number.isFinite(v) && v > 0) return v;
+  }
   const m =
     q.match(/(?:US\$|\$)\s*([\d,]+(?:\.\d{1,2})?)/i) ||
-    q.match(/([\d,]+(?:\.\d{1,2})?)\s*USD/i);
+    q.match(/([\d,]+(?:\.\d{1,2})?)\s*(?:USD|美元|美金)/i);
   if (!m) return null;
   const v = Number(m[1].replace(/,/g, ""));
   return Number.isFinite(v) && v > 0 ? v : null;
@@ -278,7 +287,7 @@ async function buildRulePlan(text: string, docCtx: string, locale: string) {
     fetchRefTable(sb, "pga_rules", "hts_prefix, agency, agency_cn, note"),
   ]);
 
-  const cands = suggestHts(q, (htsRows ?? []) as any[], 3);
+  const cands = suggestHts(expandZhTerms(q), (htsRows ?? []) as any[], 3);
   const top = cands[0] ?? null;
   const digits = top ? top.hts_no.replace(/[^0-9]/g, "") : "";
   const dutySugs = suggestAdditionalDuties(digits || null, origin, "", (dutyRules ?? []) as DutyRule[]);
