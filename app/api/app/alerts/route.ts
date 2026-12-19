@@ -35,6 +35,8 @@ export async function GET(req: Request) {
     dStale: t("alStaleD"),
   };
 
-  const alerts = await deriveAlerts(sb, cid as string, tpl, `/${locale}/app`);
+  /* NotificationBell renders hrefs with the i18n Link, which adds the
+     locale prefix itself — base must NOT include it (double /zh-CN/zh-CN 404). */
+  const alerts = await deriveAlerts(sb, cid as string, tpl, `/app`);
   return NextResponse.json({ alerts });
 }
