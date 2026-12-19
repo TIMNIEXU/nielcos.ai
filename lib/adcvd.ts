@@ -83,6 +83,25 @@ export type AdCvdCheckResult = {
   evidence_as_of: string | null;
 };
 
+/* Common trade synonyms -> order product language. Keys are singularized
+   input tokens; values expand the input token set before matching. */
+const SYNONYMS: Record<string, string[]> = {
+  solar: ["photovoltaic", "cell", "module"],
+  panel: ["module"],
+  pv: ["photovoltaic", "cell", "module"],
+  tyre: ["tire"],
+  rebar: ["reinforcing", "bar"],
+  cabinet: ["cabinet", "vanity"],
+  vanity: ["cabinet", "vanity"],
+  plywood: ["plywood"],
+  mattress: ["mattress"],
+  shrimp: ["shrimp"],
+  garlic: ["garlic"],
+  honey: ["honey"],
+  extrusion: ["extrusion"],
+  heatsink: ["heat", "sink", "extrusion"],
+};
+
 const STOP = new Set([
   "the", "and", "of", "for", "a", "an", "from", "with", "to", "in", "on",
   "or", "by", "as", "at", "is", "are", "be", "this", "that", "it", "its",
@@ -127,6 +146,9 @@ export function checkAdCvdRisk(
   const originMissing = origin.length === 0;
 
   const inTokens = new Set(tokens(product));
+  for (const t of [...inTokens]) {
+    for (const syn of SYNONYMS[t] ?? []) inTokens.add(syn);
+  }
 
   const matches: AdCvdMatch[] = [];
 
@@ -175,6 +197,44 @@ export function checkAdCvdRisk(
     (matches[matches.length - 1] as AdCvdMatch & { _strong?: boolean })._strong = strong;
   }
 
+  /* Layer 1b: full census (ad_cvd_cases, customs_v31) — match product
+     language / HTS references directly against every order in effect,
+     skipping cases already surfaced via the watchlist. */
+  if (registry) {
+    const seen = new Set(
+      matches.flatMap((m) =>
+        (m.case_numbers ?? "").split("/").map((s) => s.trim().toUpperCase())
+      )
+    );
+    for (const ev of registry) {
+      if (ev.status !== "order_in_place") continue;
+      if (seen.has(ev.case_number.trim().toUpperCase())) continue;
+      if (!originMissing && normOrigin(ev.country) !== origin) continue;
+      const nameTokens = tokens(ev.product_name);
+      if (nameTokens.length === 0) continue;
+      const overlap =
+        nameTokens.filter((t) => inTokens.has(t)).length / nameTokens.length;
+      const refs = (ev.hts_references ?? "").split(",").map((s) => s.trim());
+      const hit = refs.some((r) => htsHit(htsDigits, r));
+      if (!(hit || overlap >= 0.5)) continue;
+      const strong = overlap >= 0.75 || (hit && overlap >= 0.5);
+      matches.push({
+        product_keyword: ev.product_name,
+        case_numbers: ev.case_number,
+        case_type: ev.case_type,
+        origin: ev.country,
+        hts_prefix: refs[0] ?? null,
+        status: ev.status,
+        scope_match: hit || overlap >= 0.75 ? "potential" : "review",
+        scope_summary: ev.scope_summary,
+        exclusions: ev.exclusions,
+        last_verified: ev.last_verified_at,
+        evidence: [ev],
+      });
+      (matches[matches.length - 1] as AdCvdMatch & { _strong?: boolean })._strong = strong;
+    }
+  }
+
   matches.sort((a, b) => {
     const sa = (a as AdCvdMatch & { _strong?: boolean })._strong ? 0 : 1;
     const sb = (b as AdCvdMatch & { _strong?: boolean })._strong ? 0 : 1;
@@ -221,7 +281,7 @@ export function checkAdCvdRisk(
   let why: string;
   if (risk === "no_case") {
     why =
-      "No watchlist corridor matched this product and origin. The watchlist is curated, not complete — scope is order-specific and HTS alone never determines coverage.";
+      "No order in the census matched this product and origin by product language or HTS reference. Scope is order-specific and HTS alone never determines coverage — a no-match is a screening result, not a determination.";
   } else {
     const top = matches[0];
     const signals: string[] = [];

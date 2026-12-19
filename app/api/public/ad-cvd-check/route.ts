@@ -29,7 +29,7 @@ export async function GET(req: NextRequest) {
   } catch {
     return NextResponse.json({ ok: false, error: "db_error" }, { status: 500 });
   }
-  const registry = await fetchRegistryEvidence(300);
+  const registry = await fetchRegistryEvidence(1500);
 
   const result = checkAdCvdRisk(
     rows,
