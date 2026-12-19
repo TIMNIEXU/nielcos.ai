@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { redirect } from "@/i18n/routing";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
+import DemoLeads from "./DemoLeads";
 
 /* Operator-only customer list. Data comes from admin_customer_list()
    (supabase/customers_admin_v1.sql), gated server-side by
@@ -37,6 +38,9 @@ export default async function CustomersPage({
 
   const { data, error } = await supabase.rpc("admin_customer_list");
   const rows = (error ? [] : (data ?? [])) as Row[];
+  const demoKeys = ["demoTitle","demoSub","demoEmpty","thContact","thCompany","thSubmitted","thStatus","thActions","st_new","st_contacted","st_closed","markContacted","markClosed"];
+  const demoDict: Record<string, string> = {};
+  for (const k of demoKeys) demoDict[k] = t(k);
   const fmt = (s: string) => new Date(s).toLocaleDateString(locale);
 
   return (
@@ -94,6 +98,7 @@ export default async function CustomersPage({
           </table>
         </div>
       )}
+      <DemoLeads messages={demoDict} locale={locale} />
     </div>
   );
 }

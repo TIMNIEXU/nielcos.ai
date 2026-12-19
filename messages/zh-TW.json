@@ -2859,6 +2859,17 @@
     "thQuotes": "詢價",
     "thOpen": "待處理",
     "thActivity": "最近活動",
-    "empty": "暫無註冊客戶，或管理函數尚未安裝（請執行 supabase/customers_admin_v1.sql）。"
+    "empty": "暫無註冊客戶，或管理函數尚未安裝（請執行 supabase/customers_admin_v1.sql）。",
+    "demoTitle": "演示線索",
+    "demoSub": "來自聯絡頁的預約演示請求。",
+    "demoEmpty": "暫無演示線索。",
+    "thSubmitted": "提交時間",
+    "thStatus": "狀態",
+    "thActions": "操作",
+    "st_new": "新線索",
+    "st_contacted": "已聯絡",
+    "st_closed": "已完成",
+    "markContacted": "標已聯絡",
+    "markClosed": "標已完成"
   }
 }

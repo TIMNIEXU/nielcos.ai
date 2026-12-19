@@ -2859,6 +2859,17 @@
     "thQuotes": "Quotes",
     "thOpen": "Open",
     "thActivity": "Last activity",
-    "empty": "No registered customers yet, or the admin function is not installed yet (run supabase/customers_admin_v1.sql)."
+    "empty": "No registered customers yet, or the admin function is not installed yet (run supabase/customers_admin_v1.sql).",
+    "demoTitle": "Demo leads",
+    "demoSub": "Demo requests from the contact page.",
+    "demoEmpty": "No demo leads yet.",
+    "thSubmitted": "Submitted",
+    "thStatus": "Status",
+    "thActions": "Actions",
+    "st_new": "New",
+    "st_contacted": "Contacted",
+    "st_closed": "Closed",
+    "markContacted": "Mark contacted",
+    "markClosed": "Close"
   }
 }

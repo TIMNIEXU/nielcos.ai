@@ -2859,6 +2859,17 @@
     "thQuotes": "Báo giá",
     "thOpen": "Chưa xử lý",
     "thActivity": "Hoạt động gần nhất",
-    "empty": "Chưa có khách hàng đăng ký, hoặc hàm quản trị chưa được cài (chạy supabase/customers_admin_v1.sql)."
+    "empty": "Chưa có khách hàng đăng ký, hoặc hàm quản trị chưa được cài (chạy supabase/customers_admin_v1.sql).",
+    "demoTitle": "Khách tiềm năng demo",
+    "demoSub": "Yêu cầu demo từ trang liên hệ.",
+    "demoEmpty": "Chưa có yêu cầu demo.",
+    "thSubmitted": "Ngày gửi",
+    "thStatus": "Trạng thái",
+    "thActions": "Thao tác",
+    "st_new": "Mới",
+    "st_contacted": "Đã liên hệ",
+    "st_closed": "Đã đóng",
+    "markContacted": "Đánh dấu đã liên hệ",
+    "markClosed": "Đóng"
   }
 }

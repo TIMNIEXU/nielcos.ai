@@ -2859,6 +2859,17 @@
     "thQuotes": "견적",
     "thOpen": "미처리",
     "thActivity": "최근 활동",
-    "empty": "등록 고객이 없거나 관리 함수가 아직 설치되지 않았습니다(supabase/customers_admin_v1.sql 실행)."
+    "empty": "등록 고객이 없거나 관리 함수가 아직 설치되지 않았습니다(supabase/customers_admin_v1.sql 실행).",
+    "demoTitle": "데모 리드",
+    "demoSub": "문의 페이지에서 접수된 데모 요청.",
+    "demoEmpty": "데모 리드가 아직 없습니다.",
+    "thSubmitted": "제출일",
+    "thStatus": "상태",
+    "thActions": "작업",
+    "st_new": "신규",
+    "st_contacted": "연락 완료",
+    "st_closed": "종료",
+    "markContacted": "연락 완료 표시",
+    "markClosed": "종료 표시"
   }
 }
