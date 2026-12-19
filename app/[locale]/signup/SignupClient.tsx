@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
@@ -19,9 +19,16 @@ export default function SignupClient() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(false);
   const [done, setDone] = useState<"signed-in" | "confirm" | null>(null);
+  const [website, setWebsite] = useState(""); // honeypot
+  const startedAt = useRef(Date.now());
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
+    // Anti-bot: honeypot filled or submitted in <3s = bot. Fake success.
+    if (website || Date.now() - startedAt.current < 3000) {
+      setDone("confirm");
+      return;
+    }
     setBusy(true);
     setError(false);
     try {
@@ -64,6 +71,16 @@ export default function SignupClient() {
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4">
+          <input
+            type="text"
+            name="website"
+            value={website}
+            onChange={(e) => setWebsite(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="absolute -left-[9999px] h-0 w-0 opacity-0"
+          />
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t("name")}</span>
             <input required value={name} onChange={(e) => setName(e.target.value)} className={inputCls} />
