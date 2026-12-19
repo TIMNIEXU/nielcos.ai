@@ -1525,7 +1525,8 @@
       "settings": "設置",
       "insurance": "保險",
       "quotes": "詢價",
-      "services": "服務"
+      "services": "服務",
+      "customers": "客戶管理"
     },
     "collapse": "收起側邊欄",
     "expand": "展開側邊欄",
@@ -2847,5 +2848,17 @@
     "ctaQuote": "取得拖櫃報價",
     "pickupDone": "✓ 已從碼頭提櫃。",
     "evTransshipment": "中轉"
+  },
+  "customersApp": {
+    "title": "客戶管理",
+    "sub": "已註冊的客戶工作區。僅營運帳號可見。",
+    "thCompany": "公司",
+    "thContact": "聯絡人",
+    "thRegistered": "註冊時間",
+    "thMembers": "成員",
+    "thQuotes": "詢價",
+    "thOpen": "待處理",
+    "thActivity": "最近活動",
+    "empty": "暫無註冊客戶，或管理函數尚未安裝（請執行 supabase/customers_admin_v1.sql）。"
   }
 }

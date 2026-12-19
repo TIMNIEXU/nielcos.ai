@@ -1583,7 +1583,8 @@
       "settings": "设置",
       "insurance": "保险",
       "quotes": "询价",
-      "services": "服务"
+      "services": "服务",
+      "customers": "客户管理"
     },
     "collapse": "收起侧边栏",
     "expand": "展开侧边栏",
@@ -2847,5 +2848,17 @@
     "ctaQuote": "获取拖柜报价",
     "pickupDone": "✓ 已从码头提柜。",
     "evTransshipment": "中转"
+  },
+  "customersApp": {
+    "title": "客户管理",
+    "sub": "已注册的客户工作区。仅运营账号可见。",
+    "thCompany": "公司",
+    "thContact": "联系人",
+    "thRegistered": "注册时间",
+    "thMembers": "成员",
+    "thQuotes": "询价",
+    "thOpen": "待处理",
+    "thActivity": "最近活动",
+    "empty": "暂无注册客户，或管理函数尚未安装（请运行 supabase/customers_admin_v1.sql）。"
   }
 }

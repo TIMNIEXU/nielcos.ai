@@ -1525,7 +1525,8 @@
       "settings": "設定",
       "insurance": "保険",
       "quotes": "見積り",
-      "services": "サービス"
+      "services": "サービス",
+      "customers": "顧客管理"
     },
     "collapse": "サイドバーを折りたたむ",
     "expand": "サイドバーを展開する",
@@ -2847,5 +2848,17 @@
     "ctaQuote": "ドレージ見積もりを取得",
     "pickupDone": "✓ ターミナルから引き取り済みです。",
     "evTransshipment": "積み替え"
+  },
+  "customersApp": {
+    "title": "顧客管理",
+    "sub": "登録済み顧客ワークスペース。運営アカウントのみ表示。",
+    "thCompany": "会社",
+    "thContact": "担当者",
+    "thRegistered": "登録日",
+    "thMembers": "メンバー",
+    "thQuotes": "見積",
+    "thOpen": "未対応",
+    "thActivity": "最終アクティビティ",
+    "empty": "登録顧客がいないか、管理関数が未インストールです（supabase/customers_admin_v1.sql を実行）。"
   }
 }

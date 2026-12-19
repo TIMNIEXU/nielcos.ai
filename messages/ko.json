@@ -1525,7 +1525,8 @@
       "settings": "설정",
       "insurance": "보험",
       "quotes": "견적",
-      "services": "서비스"
+      "services": "서비스",
+      "customers": "고객 관리"
     },
     "collapse": "사이드바 접기",
     "expand": "사이드바 펼치기",
@@ -2847,5 +2848,17 @@
     "ctaQuote": "드레이지 견적 받기",
     "pickupDone": "✓ 이미 터미널에서 반출되었습니다.",
     "evTransshipment": "환적"
+  },
+  "customersApp": {
+    "title": "고객 관리",
+    "sub": "등록된 고객 워크스페이스. 운영 계정만 볼 수 있습니다.",
+    "thCompany": "회사",
+    "thContact": "담당자",
+    "thRegistered": "등록일",
+    "thMembers": "멤버",
+    "thQuotes": "견적",
+    "thOpen": "미처리",
+    "thActivity": "최근 활동",
+    "empty": "등록 고객이 없거나 관리 함수가 아직 설치되지 않았습니다(supabase/customers_admin_v1.sql 실행)."
   }
 }

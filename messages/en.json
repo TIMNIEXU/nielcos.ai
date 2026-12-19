@@ -1583,7 +1583,8 @@
       "settings": "Settings",
       "insurance": "Insurance",
       "quotes": "Quotes",
-      "services": "Services"
+      "services": "Services",
+      "customers": "Customers"
     },
     "collapse": "Collapse sidebar",
     "expand": "Expand sidebar",
@@ -2847,5 +2848,17 @@
     "ctaQuote": "Get a drayage quote",
     "pickupDone": "✓ Already picked up from the terminal.",
     "evTransshipment": "Transshipment"
+  },
+  "customersApp": {
+    "title": "Customers",
+    "sub": "Registered customer workspaces. Operator view only.",
+    "thCompany": "Company",
+    "thContact": "Contact",
+    "thRegistered": "Registered",
+    "thMembers": "Members",
+    "thQuotes": "Quotes",
+    "thOpen": "Open",
+    "thActivity": "Last activity",
+    "empty": "No registered customers yet, or the admin function is not installed yet (run supabase/customers_admin_v1.sql)."
   }
 }
