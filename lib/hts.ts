@@ -56,12 +56,20 @@ export function suggestHts(description: string, rows: HtsRow[], limit = 5): HtsC
     for (const t of descTokens) if (rowDescTokens.has(t)) descHits += 1;
     if (hits === 0 && descHits === 0) continue;
     const coverage = descTokens.size ? descHits / Math.min(descTokens.size, 4) : 0;
-    const score = Math.min(
-      100,
-      Math.round(
-        (hits / Math.sqrt(kws.length)) * 28 + tokenHits * 6 + descHits * 14 + coverage * 20
-      )
+    let score = Math.round(
+      (hits / Math.sqrt(kws.length)) * 28 + tokenHits * 6 + descHits * 14 + coverage * 20
     );
+    // Parts/accessories rows mention the finished good ("suitable for
+    // furniture") and outscore it on token count — demote them unless the
+    // user actually asked for parts.
+    const rowDesc = r.description.toLowerCase();
+    if (
+      /\b(parts|accessories|fittings|mountings|suitable for)\b/.test(rowDesc) &&
+      !/\b(part|accessor|fitting|hinge|hardware)\b/.test(desc)
+    ) {
+      score = Math.round(score * 0.45);
+    }
+    score = Math.min(100, score);
     scored.push({ hts_no: r.hts_no, description: r.description, rate: r.general_rate, score });
   }
 
