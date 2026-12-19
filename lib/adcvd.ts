@@ -220,7 +220,13 @@ export function checkAdCvdRisk(
         nameTokens.filter((t) => inTokens.has(t)).length / nameTokens.length;
       const refs = (ev.hts_references ?? "").split(",").map((s) => s.trim());
       const hit = refs.some((r) => htsHit(htsDigits, r));
-      if (!(hit || overlap >= 0.5)) continue;
+      /* Distinctive-token hit: user typed one specific word (tire, shrimp,
+         quartz) that appears in the order's product name. */
+      const GENERIC = new Set(["certain", "product", "part", "thereof", "type", "grade"]);
+      const distinctive = nameTokens.some(
+        (t) => inTokens.has(t) && !GENERIC.has(t) && t.length >= 4
+      );
+      if (!(hit || overlap >= 0.5 || distinctive)) continue;
       const strong = overlap >= 0.75 || (hit && overlap >= 0.5);
       matches.push({
         product_keyword: ev.product_name,
@@ -310,7 +316,7 @@ export function checkAdCvdRisk(
     hts: htsDigits || null,
     manufacturer: input.manufacturer?.trim() || null,
     exporter: input.exporter?.trim() || null,
-    matches: matches.map(({ ...m }) => {
+    matches: matches.slice(0, 12).map(({ ...m }) => {
       const { _strong, ...rest } = m as AdCvdMatch & { _strong?: boolean };
       return rest;
     }),
