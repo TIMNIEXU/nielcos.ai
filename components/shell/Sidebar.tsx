@@ -158,6 +158,24 @@ export default function Sidebar({ items, labels, inDrawer = false }: Props) {
         })}
       </div>
 
+      {/* plan status (pilot: free, credits not yet metered) */}
+      {!iconOnly && (
+        <div className="mx-3 mb-3 rounded-2xl border border-line bg-card-soft p-4">
+          <div className="text-sm font-bold text-ink">{labels["planFree"]}</div>
+          <div className="mt-2 flex items-center justify-between text-[13px] text-ink-soft">
+            <span>{labels["planCredits"]}</span>
+            <span className="font-semibold text-ink">—</span>
+          </div>
+          <p className="mt-1 text-[12px] leading-snug text-faint">{labels["planNote"]}</p>
+          <a
+            href="https://www.nielcustoms.ai/en/pricing"
+            className="mt-3 block rounded-xl bg-brand py-2 text-center text-sm font-semibold text-white hover:bg-brand-deep"
+          >
+            {labels["planUpgrade"]}
+          </a>
+        </div>
+      )}
+
       {/* footer: collapse toggle (desktop) / close (drawer) */}
       <div className="border-t border-line p-3">
         {inDrawer ? (

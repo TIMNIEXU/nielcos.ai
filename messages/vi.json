@@ -482,7 +482,14 @@
     "hasAccount": "Bạn đã có tài khoản chưa?",
     "error": "Đã xảy ra sự cố — hãy kiểm tra lại các thông tin đã nhập và thử lại.",
     "confirmEmail": "Tài khoản đã được tạo! Vui lòng kiểm tra hộp thư đến để tìm liên kết xác nhận, sau đó đăng nhập.",
-    "notConfigured": "Tài khoản chưa được đăng nhập. Vui lòng quay lại sau."
+    "notConfigured": "Tài khoản chưa được đăng nhập. Vui lòng quay lại sau.",
+    "orgType": "Loại hình tổ chức của bạn?",
+    "org_importer": "Nhà nhập khẩu / Thương hiệu",
+    "org_exporter": "Nhà xuất khẩu / Sản xuất",
+    "org_forwarder": "Forwarder / 3PL",
+    "org_broker": "Đại lý hải quan",
+    "org_service": "Nhà cung cấp dịch vụ thương mại",
+    "org_other": "Khác"
   },
   "app": {
     "workspace": "Không gian làm việc",
@@ -1562,7 +1569,11 @@
     },
     "crumbs": {
       "dashboard": "Bảng điều khiển"
-    }
+    },
+    "planFree": "Gói miễn phí",
+    "planCredits": "Credits còn lại",
+    "planUpgrade": "Nâng cấp",
+    "planNote": "Miễn phí trong giai đoạn thí điểm."
   },
   "dash": {
     "kpiInTransit": "Các lô hàng đang trên đường vận chuyển",
@@ -2870,6 +2881,7 @@
     "st_contacted": "Đã liên hệ",
     "st_closed": "Đã đóng",
     "markContacted": "Đánh dấu đã liên hệ",
-    "markClosed": "Đóng"
+    "markClosed": "Đóng",
+    "thOrg": "Loại hình"
   }
 }

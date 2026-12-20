@@ -482,7 +482,14 @@
     "hasAccount": "Already have an account?",
     "error": "Something went wrong — check your entries and try again.",
     "confirmEmail": "Account created! Check your inbox for the confirmation link, then sign in.",
-    "notConfigured": "Sign-in isn't connected yet. Please come back soon."
+    "notConfigured": "Sign-in isn't connected yet. Please come back soon.",
+    "orgType": "Which best describes your organization?",
+    "org_importer": "Importer / Brand",
+    "org_exporter": "Exporter / Manufacturer",
+    "org_forwarder": "Freight Forwarder / 3PL",
+    "org_broker": "Customs Broker",
+    "org_service": "Trade Service Provider",
+    "org_other": "Other"
   },
   "app": {
     "workspace": "Workspace",
@@ -1620,7 +1627,11 @@
     },
     "crumbs": {
       "dashboard": "Dashboard"
-    }
+    },
+    "planFree": "Free plan",
+    "planCredits": "Credits remaining",
+    "planUpgrade": "Upgrade",
+    "planNote": "Pilot period — tools are free while we onboard."
   },
   "mkt2": {
     "workflowEyebrow": "How it works",
@@ -2870,6 +2881,7 @@
     "st_contacted": "Contacted",
     "st_closed": "Closed",
     "markContacted": "Mark contacted",
-    "markClosed": "Close"
+    "markClosed": "Close",
+    "thOrg": "Org type"
   }
 }

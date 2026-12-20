@@ -482,7 +482,14 @@
     "hasAccount": "已有账号？",
     "error": "出错了——请检查输入后重试。",
     "confirmEmail": "账号已创建！请查收邮件中的确认链接，然后登录。",
-    "notConfigured": "登录尚未接入，请稍后再来。"
+    "notConfigured": "登录尚未接入，请稍后再来。",
+    "orgType": "您的组织类型？",
+    "org_importer": "进口商 / 品牌方",
+    "org_exporter": "出口商 / 工厂",
+    "org_forwarder": "货代 / 3PL",
+    "org_broker": "报关行",
+    "org_service": "贸易服务商",
+    "org_other": "其他"
   },
   "app": {
     "workspace": "工作台",
@@ -1620,7 +1627,11 @@
     },
     "crumbs": {
       "dashboard": "工作台"
-    }
+    },
+    "planFree": "免费版",
+    "planCredits": "剩余 credits",
+    "planUpgrade": "升级",
+    "planNote": "试点期间工具免费。"
   },
   "mkt2": {
     "workflowEyebrow": "运作方式",
@@ -2870,6 +2881,7 @@
     "st_contacted": "已联系",
     "st_closed": "已完成",
     "markContacted": "标已联系",
-    "markClosed": "标已完成"
+    "markClosed": "标已完成",
+    "thOrg": "组织类型"
   }
 }

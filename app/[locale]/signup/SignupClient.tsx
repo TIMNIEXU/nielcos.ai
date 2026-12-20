@@ -14,6 +14,7 @@ export default function SignupClient() {
   const locale = useLocale();
   const [name, setName] = useState("");
   const [company, setCompany] = useState("");
+  const [orgType, setOrgType] = useState("importer");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -36,7 +37,7 @@ export default function SignupClient() {
       const { data, error } = await sb.auth.signUp({
         email,
         password,
-        options: { data: { full_name: name, company_name: company } },
+        options: { data: { full_name: name, company_name: company, org_type: orgType } },
       });
       if (error) {
         setError(true);
@@ -88,6 +89,17 @@ export default function SignupClient() {
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t("company")}</span>
             <input required value={company} onChange={(e) => setCompany(e.target.value)} className={inputCls} />
+          </label>
+          <label className="block">
+            <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t("orgType")}</span>
+            <select value={orgType} onChange={(e) => setOrgType(e.target.value)} className={inputCls}>
+              <option value="importer">{t("org_importer")}</option>
+              <option value="exporter">{t("org_exporter")}</option>
+              <option value="forwarder">{t("org_forwarder")}</option>
+              <option value="broker">{t("org_broker")}</option>
+              <option value="service">{t("org_service")}</option>
+              <option value="other">{t("org_other")}</option>
+            </select>
           </label>
           <label className="block">
             <span className="mb-1.5 block text-[13px] font-semibold text-ink-soft">{t("email")}</span>

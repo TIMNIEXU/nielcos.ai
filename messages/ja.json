@@ -482,7 +482,14 @@
     "hasAccount": "すでにアカウントをお持ちですか？",
     "error": "問題が発生しました。入力内容を確認して、もう一度お試しください。",
     "confirmEmail": "アカウントが作成されました！受信トレイを確認して、確認用リンクをクリックし、ログインしてください。",
-    "notConfigured": "ログインはまだ完了していません。しばらくしてから再度お試しください。"
+    "notConfigured": "ログインはまだ完了していません。しばらくしてから再度お試しください。",
+    "orgType": "組織の種類は？",
+    "org_importer": "輸入者 / ブランド",
+    "org_exporter": "輸出者 / メーカー",
+    "org_forwarder": "フォワーダー / 3PL",
+    "org_broker": "通関業者",
+    "org_service": "貿易サービス事業者",
+    "org_other": "その他"
   },
   "app": {
     "workspace": "ワークスペース",
@@ -1562,7 +1569,11 @@
     },
     "crumbs": {
       "dashboard": "ダッシュボード"
-    }
+    },
+    "planFree": "無料プラン",
+    "planCredits": "残りクレジット",
+    "planUpgrade": "アップグレード",
+    "planNote": "パイロット期間中は無料です。"
   },
   "dash": {
     "kpiInTransit": "輸送中の貨物",
@@ -2870,6 +2881,7 @@
     "st_contacted": "連絡済み",
     "st_closed": "完了",
     "markContacted": "連絡済みにする",
-    "markClosed": "完了にする"
+    "markClosed": "完了にする",
+    "thOrg": "組織"
   }
 }

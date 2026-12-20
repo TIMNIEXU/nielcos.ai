@@ -15,6 +15,7 @@ type Row = {
   member_count: number;
   owner_name: string | null;
   owner_email: string | null;
+  org_type: string | null;
   quote_count: number;
   open_quote_count: number;
   last_activity: string;
@@ -62,6 +63,7 @@ export default async function CustomersPage({
               <tr className="border-b border-line text-[12px] uppercase tracking-wide text-ink-soft">
                 <th className="px-4 py-3">{t("thCompany")}</th>
                 <th className="px-4 py-3">{t("thContact")}</th>
+                <th className="px-4 py-3">{t("thOrg")}</th>
                 <th className="px-4 py-3">{t("thRegistered")}</th>
                 <th className="px-4 py-3">{t("thMembers")}</th>
                 <th className="px-4 py-3">{t("thQuotes")}</th>
@@ -79,6 +81,7 @@ export default async function CustomersPage({
                       <span className="block text-[12px] text-faint">{r.owner_email}</span>
                     )}
                   </td>
+                  <td className="px-4 py-3 text-ink-soft">{r.org_type ?? "—"}</td>
                   <td className="px-4 py-3 text-ink-soft">{fmt(r.registered_at)}</td>
                   <td className="px-4 py-3 text-ink-soft">{r.member_count}</td>
                   <td className="px-4 py-3 text-ink-soft">{r.quote_count}</td>

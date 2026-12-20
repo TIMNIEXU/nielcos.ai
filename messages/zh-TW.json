@@ -482,7 +482,14 @@
     "hasAccount": "已有帳號？",
     "error": "出錯了——請檢查輸入後重試。",
     "confirmEmail": "帳號已建立！請查收郵件中的確認連結，然後登入。",
-    "notConfigured": "登入尚未接入，請稍後再來。"
+    "notConfigured": "登入尚未接入，請稍後再來。",
+    "orgType": "您的組織類型？",
+    "org_importer": "進口商 / 品牌方",
+    "org_exporter": "出口商 / 工廠",
+    "org_forwarder": "貨代 / 3PL",
+    "org_broker": "報關行",
+    "org_service": "貿易服務商",
+    "org_other": "其他"
   },
   "app": {
     "workspace": "工作臺",
@@ -1562,7 +1569,11 @@
     },
     "crumbs": {
       "dashboard": "工作臺"
-    }
+    },
+    "planFree": "免費版",
+    "planCredits": "剩餘 credits",
+    "planUpgrade": "升級",
+    "planNote": "試點期間工具免費。"
   },
   "dash": {
     "kpiInTransit": "在途貨運",
@@ -2870,6 +2881,7 @@
     "st_contacted": "已聯絡",
     "st_closed": "已完成",
     "markContacted": "標已聯絡",
-    "markClosed": "標已完成"
+    "markClosed": "標已完成",
+    "thOrg": "組織類型"
   }
 }

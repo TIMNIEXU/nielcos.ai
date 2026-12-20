@@ -482,7 +482,14 @@
     "hasAccount": "이미 계정이 있으신가요?",
     "error": "문제가 발생했습니다. 입력 내용을 확인한 후 다시 시도해 주세요.",
     "confirmEmail": "계정이 생성되었습니다! 수신함에서 확인 링크를 확인한 후 로그인해 주세요.",
-    "notConfigured": "로그인이 아직 연결되지 않았습니다. 잠시 후 다시 방문해 주세요."
+    "notConfigured": "로그인이 아직 연결되지 않았습니다. 잠시 후 다시 방문해 주세요.",
+    "orgType": "조직 유형은?",
+    "org_importer": "수입업체 / 브랜드",
+    "org_exporter": "수출업체 / 제조사",
+    "org_forwarder": "포워더 / 3PL",
+    "org_broker": "관세사",
+    "org_service": "무역 서비스 제공업체",
+    "org_other": "기타"
   },
   "app": {
     "workspace": "작업 공간",
@@ -1562,7 +1569,11 @@
     },
     "crumbs": {
       "dashboard": "대시보드"
-    }
+    },
+    "planFree": "무료 플랜",
+    "planCredits": "남은 크레딧",
+    "planUpgrade": "업그레이드",
+    "planNote": "파일럿 기간 동안 무료입니다."
   },
   "dash": {
     "kpiInTransit": "운송 중인 화물",
@@ -2870,6 +2881,7 @@
     "st_contacted": "연락 완료",
     "st_closed": "종료",
     "markContacted": "연락 완료 표시",
-    "markClosed": "종료 표시"
+    "markClosed": "종료 표시",
+    "thOrg": "조직"
   }
 }

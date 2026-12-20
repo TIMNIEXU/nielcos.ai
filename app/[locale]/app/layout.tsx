@@ -20,7 +20,7 @@ const SHELL_KEYS = [
   "search.groupTrade", "search.groupShipment", "search.groupEntry", "search.groupDocument",
   "quick.title", "quick.newTrade", "quick.newShipment", "quick.uploadDocument", "quick.newEntry",
   "bell.title", "bell.empty", "bell.high", "bell.medium", "bell.low",
-  "menu.signOut", "menu.signedInAs",
+  "menu.signOut", "menu.signedInAs", "planFree", "planCredits", "planUpgrade", "planNote",
   "crumbs.dashboard",
 ];
 
