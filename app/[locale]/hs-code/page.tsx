@@ -45,9 +45,7 @@ export default async function HsCodePage({
         </div>
       </section>
       <section className="mx-auto max-w-7xl px-5 pb-20 lg:px-8 lg:pb-24">
-        <Reveal>
-          <HsDirectory t={labels} locale={locale} />
-        </Reveal>
+        <HsDirectory t={labels} locale={locale} />
       </section>
     </>
   );
