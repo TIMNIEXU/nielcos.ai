@@ -75,8 +75,9 @@ export function suggestHts(description: string, rows: HtsRow[], limit = 5): HtsC
     // Exact phrase in the tariff description ("coffee makers") is the
     // strongest signal; single shared words (instant coffee) must not win.
     const phrase = desc.replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
-    if (phrase.length > 4 && rowDesc.includes(phrase)) score += 45;
-    else if (phrase.length > 4 && rowDesc.includes(phrase + "s")) score += 45;
+    const stem = phrase.split(" ").map((w) => w.replace(/s$/, "")).join(" ");
+    const rowStem = rowDesc.replace(/\b(\w+)s\b/g, "$1");
+    if (phrase.length > 4 && (rowDesc.includes(phrase) || rowStem.includes(stem))) score += 45;
     score = Math.min(100, score);
     scored.push({ hts_no: r.hts_no, description: r.description, rate: r.general_rate, score });
   }
