@@ -2,13 +2,13 @@
    English product language still work on Chinese free-text input. */
 const ZH_TERMS: [string, string][] = [
   ["咖啡机", "coffee maker coffee or tea makers"], ["办公椅", "office chair seats"],
-  ["空气炸锅", "electro-thermic appliances cooking"], ["吸尘器", "vacuum cleaner"],
-  ["蓝牙耳机", "wireless earbuds headphones earphones"], ["手机壳", "phone case covers"],
-  ["瑜伽垫", "yoga mat exercise mat"], ["电饭煲", "rice cooker electro-thermic"],
+  ["空气炸锅", "electro-thermic appliances ovens cookers"], ["吸尘器", "vacuum cleaner"],
+  ["蓝牙耳机", "wireless earbuds headphones earphones"], ["手机壳", "cases covers for telephones"],
+  ["瑜伽垫", "exercise mats cellular rubber"], ["电饭煲", "electro-thermic appliances cookers"],
   ["微波炉", "microwave oven"], ["冰箱", "refrigerator freezer"],
   ["洗衣机", "washing machine laundry"], ["空调", "air conditioning machine"],
-  ["热水器", "water heater"], ["电动滑板车", "electric scooter"],
-  ["婴儿推车", "baby stroller carriage"], ["行李箱", "suitcases trunks"],
+  ["热水器", "water heater"], ["电动滑板车", "electric scooters cycles"],
+  ["婴儿推车", "baby carriages strollers"], ["行李箱", "suitcases trunks"],
   ["太阳镜", "sunglasses"], ["手表", "wrist watch watches"],
   ["宠物食品", "pet food dog cat food"],
   ["铝制家具", "metal furniture aluminum furniture"], ["铝家具", "aluminum furniture"],
