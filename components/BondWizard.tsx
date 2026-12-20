@@ -7,7 +7,7 @@
    5yr $1,125 / $1,270). Amounts above $50,000 need financials + individual
    underwriting, so no public price is shown for them. */
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 type Msg = Record<string, string>;
 type Rec = "continuous" | "stb" | "none_needed";
@@ -42,6 +42,8 @@ export default function BondWizard({
   const [hasBond, setHasBond] = useState<HasBond>("none");
 
   const [name, setName] = useState("");
+  const [website, setWebsite] = useState(""); // honeypot
+  const startedAt = useRef(Date.now());
   const [company, setCompany] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -121,6 +123,8 @@ export default function BondWizard({
           entries_per_year: Number.isNaN(en) ? null : en,
           duties_paid: dutiesVal,
           message: summary,
+          website,
+          startedAt: startedAt.current,
         }),
       });
       if (!res.ok) throw new Error("bad");
@@ -368,6 +372,7 @@ export default function BondWizard({
                 <div>
                   <label className={labelCls}>{m.sName} *</label>
                   <input className={inputCls} value={name} onChange={(e) => setName(e.target.value)} />
+                  <input type="text" name="website" value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
                 </div>
                 <div>
                   <label className={labelCls}>{m.sCompany}</label>

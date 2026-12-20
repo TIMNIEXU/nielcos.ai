@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 
 const COVERAGES = ["marine", "warehouse", "contingent", "stock"] as const;
@@ -10,6 +10,7 @@ export default function InsuranceQuoteForm() {
   const [state, setState] = useState<"idle" | "sending" | "done" | "fail">(
     "idle"
   );
+  const startedAt = useRef(Date.now());
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -28,6 +29,8 @@ export default function InsuranceQuoteForm() {
       mode: fd.get("mode"),
       coverage: fd.get("coverage"),
       message: fd.get("message"),
+      website: fd.get("website"),
+      startedAt: startedAt.current,
     };
     try {
       const res = await fetch("/api/public/insurance-quote", {
@@ -58,6 +61,7 @@ export default function InsuranceQuoteForm() {
 
   return (
     <form onSubmit={onSubmit} className="dash-card space-y-4 p-7 sm:p-8">
+      <input type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 opacity-0" />
       <p className="text-xl font-bold tracking-tight text-ink">{t("formTitle")}</p>
       <p className="text-[13.5px] text-muted">{t("formSub")}</p>
       <div className="grid gap-4 sm:grid-cols-2">

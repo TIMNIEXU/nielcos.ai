@@ -8,6 +8,24 @@ import { createClient } from "@/lib/supabase/server";
    The Bond Intelligence wizard (/bond) posts coverage='bond' with the
    bond_* assessment columns (needs insurance_v2.sql). */
 
+/* --- anti-spam: per-IP rate limit (best-effort, per instance) --- */
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_PER_WINDOW = 5;
+const hits = new Map<string, number[]>();
+
+function rateLimited(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 500) {
+    for (const [k, v] of hits) {
+      if (v.every((t) => now - t >= WINDOW_MS)) hits.delete(k);
+    }
+  }
+  return recent.length > MAX_PER_WINDOW;
+}
+
 const MODES = new Set(["ocean", "air", "bond"]);
 const COVERAGES = new Set(["marine", "warehouse", "contingent", "stock", "bond"]);
 const BOND_RECS = new Set(["continuous", "stb", "none_needed"]);
@@ -16,6 +34,21 @@ export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => null);
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "bad_request" }, { status: 400 });
+  }
+  /* Honeypot: hidden "website" field humans never fill. Fake success. */
+  if (typeof body.website === "string" && body.website.trim() !== "") {
+    return NextResponse.json({ ok: true });
+  }
+  const ip =
+    req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  if (rateLimited(ip)) {
+    return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+  }
+  /* Time trap: form sends render time; direct API posts have none. */
+  const startedAt = typeof body.startedAt === "number" ? body.startedAt : NaN;
+  const elapsed = Date.now() - startedAt;
+  if (Number.isNaN(startedAt) || (elapsed >= 0 && elapsed < 3000)) {
+    return NextResponse.json({ error: "too_fast" }, { status: 400 });
   }
   const s = (v: unknown, max: number) => {
     const t = String(v ?? "").trim();
