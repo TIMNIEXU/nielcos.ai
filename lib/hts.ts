@@ -69,6 +69,14 @@ export function suggestHts(description: string, rows: HtsRow[], limit = 5): HtsC
     ) {
       score = Math.round(score * 0.45);
     }
+    // Chapter 99 additional-duty lines are not classifications — they
+    // only appear when the user typed a 9903 number explicitly.
+    if (r.hts_no.startsWith("99") && !desc.includes("9903")) continue;
+    // Exact phrase in the tariff description ("coffee makers") is the
+    // strongest signal; single shared words (instant coffee) must not win.
+    const phrase = desc.replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+    if (phrase.length > 4 && rowDesc.includes(phrase)) score += 45;
+    else if (phrase.length > 4 && rowDesc.includes(phrase + "s")) score += 45;
     score = Math.min(100, score);
     scored.push({ hts_no: r.hts_no, description: r.description, rate: r.general_rate, score });
   }
