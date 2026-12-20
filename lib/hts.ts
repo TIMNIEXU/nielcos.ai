@@ -78,6 +78,9 @@ export function suggestHts(description: string, rows: HtsRow[], limit = 5): HtsC
     const stem = phrase.split(" ").map((w) => w.replace(/s$/, "")).join(" ");
     const rowStem = rowDesc.replace(/\b(\w+)s\b/g, "$1");
     if (phrase.length > 4 && (rowDesc.includes(phrase) || rowStem.includes(stem))) score += 45;
+    // All query words present in description (coffee OR tea makers)
+    const qTokens = [...descTokens].filter((t) => t.length > 2);
+    if (qTokens.length >= 2 && qTokens.every((t) => rowStem.includes(t.replace(/s$/, "")))) score += 30;
     score = Math.min(100, score);
     scored.push({ hts_no: r.hts_no, description: r.description, rate: r.general_rate, score });
   }
