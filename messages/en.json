@@ -411,7 +411,8 @@
     "classify": "HTS Check",
     "adcvd": "AD/CVD",
     "adcvdchecker": "AD/CVD Check",
-    "track": "Container Tracking"
+    "track": "Container Tracking",
+    "hscode": "HS Lookup"
   },
   "platform": {
     "cta": {
@@ -2883,5 +2884,26 @@
     "markContacted": "Mark contacted",
     "markClosed": "Close",
     "thOrg": "Org type"
+  },
+  "hscode": {
+    "eyebrow": "HS CODE LOOKUP",
+    "title": "HS Code Lookup — United States",
+    "sub": "Classification guidance for 120 common products imported into the United States. Pick a product to see likely headings, what decides the code, and whether AD/CVD screening is essential — then run the free checks.",
+    "searchPh": "Search products, headings… (e.g. mattress, 9404)",
+    "products": "products",
+    "heading": "Heading",
+    "headings": "Headings",
+    "adcvdBadge": "AD/CVD risk",
+    "allProducts": "All products",
+    "decides": "What decides the code",
+    "subheadings": "Representative subheadings",
+    "adcvdWarn": "This product category is subject to active U.S. antidumping / countervailing duty orders for some origins. Screen your specific origin and supplier before committing — cash deposits can exceed the value of the goods.",
+    "ctaTitle": "Check this product now — free",
+    "ctaAdcvd": "AD/CVD risk check",
+    "ctaDuty": "Duty calculator",
+    "ctaImport": "Import planner",
+    "related": "Related products",
+    "disclaimer": "Screening guidance only — final classification depends on material, construction and intended use. Verify with your licensed customs broker before filing.",
+    "empty": "No products match your search."
   }
 }

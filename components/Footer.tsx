@@ -20,6 +20,7 @@ export default function Footer() {
   const platform = [
     { href: `/${locale}/platform`, label: tn("platform") },
     { href: `/${locale}/modules`, label: tn("modules") },
+    { href: `/${locale}/hs-code`, label: tn("hscode") },
     { href: `/${locale}/import-from-china`, label: t("chinaDesk") },
     { href: `/${locale}/contact`, label: t("contact") },
   ];

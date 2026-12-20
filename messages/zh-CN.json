@@ -411,7 +411,8 @@
     "classify": "HTS 核查",
     "adcvd": "反倾销/反补贴",
     "adcvdchecker": "反倾销查询",
-    "track": "货柜查询"
+    "track": "货柜查询",
+    "hscode": "HS 查询"
   },
   "platform": {
     "cta": {
@@ -2883,5 +2884,26 @@
     "markContacted": "标已联系",
     "markClosed": "标已完成",
     "thOrg": "组织类型"
+  },
+  "hscode": {
+    "eyebrow": "HS 编码查询",
+    "title": "HS 编码查询 — 美国",
+    "sub": "120 个常见进口美国产品的归类指引。选择产品查看可能的品目、决定税号的因素，以及是否必须做 AD/CVD 筛查——然后运行免费检查。",
+    "searchPh": "搜索产品、品目…（如 床垫、9404、mattress）",
+    "products": "个产品",
+    "heading": "品目",
+    "headings": "品目",
+    "adcvdBadge": "AD/CVD 风险",
+    "allProducts": "全部产品",
+    "decides": "决定税号的因素",
+    "subheadings": "代表性子目",
+    "adcvdWarn": "该产品类别在部分原产国存在现行美国反倾销/反补贴令。下单前请按具体原产国和供应商筛查——现金保证金可能超过货值。",
+    "ctaTitle": "立即免费检查该产品",
+    "ctaAdcvd": "AD/CVD 风险筛查",
+    "ctaDuty": "关税计算器",
+    "ctaImport": "进口计划",
+    "related": "同类产品",
+    "disclaimer": "仅供筛查参考——最终归类取决于材质、结构与用途。申报前请与您的持牌报关行核实。",
+    "empty": "没有匹配的产品。"
   }
 }
