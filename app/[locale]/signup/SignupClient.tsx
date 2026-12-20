@@ -41,8 +41,18 @@ export default function SignupClient() {
       });
       if (error) {
         setError(true);
-      } else if (data.session) {
-        window.location.href = `/${locale}/app`;
+      } else if (data.session || data.user) {
+        // fire-and-forget welcome email
+        fetch("/api/public/welcome-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, locale, website, startedAt: startedAt.current }),
+        }).catch(() => {});
+        if (data.session) {
+          window.location.href = `/${locale}/app`;
+        } else {
+          setDone("confirm");
+        }
       } else {
         setDone("confirm");
       }
