@@ -100,9 +100,7 @@ export default function Header() {
   const t = useTranslations("nav");
   const locale = useLocale();
   const links = [
-    { href: `/${locale}`, label: t("home") },
     { href: `/${locale}/platform`, label: t("platform") },
-    { href: `/${locale}/modules`, label: t("modules") },
     { href: `/${locale}/landed-cost`, label: t("landedCost") },
     { href: `/${locale}/regulatory`, label: t("regulatory") },
     { href: `/${locale}/ad-cvd`, label: t("adcvd") },
@@ -110,13 +108,12 @@ export default function Header() {
     { href: `/${locale}/hs-code`, label: t("hscode") },
     { href: `/${locale}/track`, label: t("track") },
     { href: `/${locale}/developers`, label: t("developers") },
-    { href: `/${locale}/#resources`, label: t("resources") },
     { href: `/${locale}/insurance`, label: t("insurance") },
     { href: `/${locale}/contact`, label: t("contact") },
   ];
 
   const linkCls =
-    "rounded-lg px-3.5 py-2 text-[14px] font-medium text-ink-soft transition-colors hover:bg-brand-tint-soft hover:text-brand";
+    "whitespace-nowrap rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-ink-soft transition-colors hover:bg-brand-tint-soft hover:text-brand";
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/85 backdrop-blur-md">
@@ -124,7 +121,7 @@ export default function Header() {
         <Link href={`/${locale}`} aria-label="NIEL COS home">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-0.5 lg:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkCls}>
               {l.label}
