@@ -803,7 +803,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
         {resultValid && (
         <div className="mb-5 rounded-xl border border-brand/30 bg-white p-4 text-[13px] leading-relaxed text-ink">
           <p className="font-semibold text-brand">ⓘ {t.adTitle}</p>
-          <a href={`/${locale}/contact`} className="mt-1 inline-block font-semibold text-brand underline">
+          <a href={`/${locale}/contact?source=landed-cost&type=quote&service=customs&hts=${encodeURIComponent(hts || query)}&origin=${encodeURIComponent(origin)}`} className="mt-1 inline-block font-semibold text-brand underline">
             {t.adCta}
           </a>
         </div>

@@ -97,6 +97,9 @@ export default async function HsProductPage({
           <Link href={`/${locale}/import?q=${encodeURIComponent(`${p.nameEn} (HTS ${p.subheadings[0] ?? p.headings[0] ?? ""})`)}`} className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0c1a33] hover:opacity-90">
             {t("ctaImport")} →
           </Link>
+          <Link href={`/${locale}/contact?source=hs-lookup&type=quote&service=customs&hts=${encodeURIComponent(p.subheadings[0] ?? p.headings[0] ?? "")}&product=${encodeURIComponent(p.nameEn)}`} className="rounded-full border border-white/40 px-6 py-3 text-sm font-bold text-white hover:bg-white/10">
+            {t("ctaReview")} →
+          </Link>
         </div>
       </div>
 

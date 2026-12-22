@@ -15,6 +15,10 @@ export async function notifyNewDemoRequest(d: {
   email: string;
   message: string | null;
   locale: string | null;
+  inquiryId?: string;
+  inquiryType?: string;
+  assignedEntity?: string;
+  source?: string | null;
 }): Promise<void> {
   const key = process.env.RESEND_API_KEY;
   if (!key) return;
@@ -24,6 +28,10 @@ export async function notifyNewDemoRequest(d: {
     "NIEL COS Website <notifications@nielcos.ai>";
 
   const lines = [
+    d.inquiryId ? `Inquiry ID: ${d.inquiryId}` : null,
+    d.inquiryType ? `Type: ${d.inquiryType}` : null,
+    d.assignedEntity ? `Routed to: ${d.assignedEntity}` : null,
+    d.source ? `Source: ${d.source}` : null,
     `Name: ${d.name}`,
     d.company ? `Company: ${d.company}` : null,
     `Email: ${d.email}`,
@@ -44,7 +52,7 @@ export async function notifyNewDemoRequest(d: {
         from,
         to,
         reply_to: d.email,
-        subject: `New demo request: ${d.name}${d.company ? ` (${d.company})` : ""}`,
+        subject: `New ${d.inquiryType ?? "demo"} inquiry${d.inquiryId ? ` ${d.inquiryId}` : ""}: ${d.name}${d.company ? ` (${d.company})` : ""}`,
         text: lines.join("\n"),
       }),
     });
