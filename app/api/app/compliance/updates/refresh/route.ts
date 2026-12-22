@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { translateToZh } from "@/lib/compliance/translate";
+import { classify, type FrDoc } from "@/lib/compliance/regulatory";
 
 /* Sync regulatory updates from the Federal Register (official US source).
    Pulls the newest CBP + USTR documents, keeps only tariff/trade-relevant
@@ -21,15 +22,6 @@ const KEYWORDS = [
   "countervailing", "customs broker", "entry summary", "drawback",
 ];
 
-type FrDoc = {
-  title: string;
-  abstract?: string;
-  publication_date: string;
-  html_url: string;
-  type: string;
-  agencies?: { name: string }[];
-};
-
 function relevant(d: FrDoc): boolean {
   const text = `${d.title} ${d.abstract ?? ""}`.toLowerCase();
   return KEYWORDS.some((k) => text.includes(k));
@@ -37,15 +29,38 @@ function relevant(d: FrDoc): boolean {
 
 function toRow(d: FrDoc) {
   const agency = d.agencies?.[0]?.name ?? "";
+  const f = classify(d);
   return {
     title: d.title.slice(0, 200),
     body: (d.abstract ?? "").slice(0, 2000),
     source: `${agency} · Federal Register`.slice(0, 200),
-    effective_date: d.publication_date || null,
+    // effective_date is the REAL effective date (FR effective_on), never
+    // the publication date — that conflation was the P0 bug.
+    effective_date: f.effective_date,
     url: d.html_url,
     auto_imported: true,
+    // Extended fields (compliance_v5.sql). If the migration hasn't run,
+    // runSync falls back to the legacy column set below.
+    fr_document_number: f.fr_document_number,
+    published_date: f.published_date,
+    applicability_start: f.applicability_start,
+    applicability_end: f.applicability_end,
+    expiration_date: f.expiration_date,
+    comment_deadline: f.comment_deadline,
+    status: f.status,
+    kind: f.kind,
+    agency: f.agency,
+    pdf_url: f.pdf_url,
+    raw_text_url: f.raw_text_url,
+    affected_hts: f.affected_hts,
+    chapter99: f.chapter99,
+    origins: f.origins,
+    duty_change: f.duty_change,
+    required_action: f.required_action,
   };
 }
+
+const LEGACY_KEYS = ["title", "body", "source", "effective_date", "url", "auto_imported"];
 
 async function authed() {
   const sb = await createClient();
@@ -61,7 +76,7 @@ async function runSync(sb: any) {
     per_page: "40",
   });
   for (const a of AGENCIES) params.append("conditions[agencies][]", a);
-  for (const f of ["title", "abstract", "publication_date", "html_url", "type", "agencies"])
+  for (const f of ["title", "abstract", "publication_date", "effective_on", "comments_close_on", "dates", "action", "html_url", "pdf_url", "raw_text_url", "document_number", "type", "agencies"])
     params.append("fields[]", f);
 
   let docs: FrDoc[] = [];
@@ -77,14 +92,30 @@ async function runSync(sb: any) {
   const rows = docs.filter(relevant).map(toRow);
   let inserted = 0;
   if (rows.length) {
-    const { data, error } = await sb
+    let { data, error } = await sb
       .from("compliance_updates")
       .upsert(rows, { onConflict: "url", ignoreDuplicates: true })
       .select("id");
+    if (error) {
+      // compliance_v5.sql not run yet — retry with legacy columns only.
+      const legacy = rows.map((r: any) =>
+        Object.fromEntries(LEGACY_KEYS.map((k) => [k, r[k]])),
+      );
+      ({ data, error } = await sb
+        .from("compliance_updates")
+        .upsert(legacy, { onConflict: "url", ignoreDuplicates: true })
+        .select("id"));
+    }
     if (error) return NextResponse.json({ error: "db_error", detail: error.message }, { status: 500 });
     inserted = data?.length ?? 0;
   }
   const translated = await backfillZh(sb);
+  // Record the run for the "Last successful sync" display (v5 table;
+  // silently skipped until the migration runs).
+  await sb.from("compliance_sync_runs").insert({
+    ok: true, scanned: docs.length, relevant: rows.length, inserted,
+    source: "Federal Register (CBP + USTR)",
+  }).then(() => {}, () => {});
   return NextResponse.json({ ok: true, scanned: docs.length, relevant: rows.length, inserted, translated });
 }
 
@@ -141,7 +172,7 @@ export async function POST() {
   return runSync(sb);
 }
 
-/* GET: Vercel Cron calls this weekly. Vercel auto-sends
+/* GET: Vercel Cron calls this daily (vercel.json). Vercel auto-sends
    Authorization: Bearer $CRON_SECRET when that env var is set.
    If CRON_SECRET is not set yet, unauthenticated calls are allowed but
    throttled — the sync only inserts public, URL-deduped notices. */

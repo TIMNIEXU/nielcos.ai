@@ -11,7 +11,8 @@ type U = {
   body: string;
   body_zh: string | null;
   source: string | null;
-  effective_date: string | null;
+  published_date: string | null;
+  status: string | null;
   url: string | null;
 };
 
@@ -49,11 +50,12 @@ export default function RegulatoryFeed({
                 className="dash-card dash-card-hover flex h-full flex-col p-6"
               >
                 <div className="flex items-center gap-2 text-xs">
-                  {u.effective_date && (
+                  {u.status && (
                     <span className="rounded-full bg-brand-tint px-2.5 py-1 font-bold text-brand">
-                      {u.effective_date}
+                      {u.status}
                     </span>
                   )}
+                  {u.published_date && <span className="text-faint">{u.published_date}</span>}
                   {u.source && <span className="truncate text-faint">{u.source.split("·")[0].trim()}</span>}
                 </div>
                 <p className="mt-3 line-clamp-3 text-[15px] font-bold leading-snug text-ink">
