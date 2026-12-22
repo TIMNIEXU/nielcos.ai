@@ -2242,7 +2242,8 @@
     "adcvdHighRisk": "高風險範圍匹配",
     "adcvdPotential": "範圍可能匹配",
     "adcvdPossible": "可能存在案件",
-    "adcvdNoCase": "未發現案件"
+    "adcvdNoCase": "未發現案件",
+    "adcvdInsufficient": "資訊不足"
   },
   "classify": {
     "eyebrow": "HTS 智能歸類",
@@ -2554,12 +2555,14 @@
     "colOrigin": "原產國",
     "colType": "案件類型",
     "colStatus": "狀態",
-    "empty": "沒有符合篩選條件的條目。",
+    "empty": "目前資料庫中未找到匹配的稅令。仍可能需要 scope 審查——HTS 稅號僅為篩選輔助，是否覆蓋由稅令的 scope 文字決定。",
     "count": "現行稅令共 %N% 項",
     "disclaimer": "資料來自 Commerce 在 Federal Register 的公告普查。令中 HTS 稅號僅為方便與海關用途列示——定案的是 scope 文字描述，未列稅號下的貨物也可能被覆蓋。報價前請在 IA ACCESS（access.trade.gov）或諮詢持牌報關行核實最新範圍。",
     "checkRate": "查詢您的產品稅率 →",
     "loadMore": "載入更多",
-    "htsCodes": "共 %N% 個稅號"
+    "htsCodes": "共 %N% 個稅號",
+    "dataIncomplete": "資料不完整",
+    "statsLine": "現行稅令 %TOTAL% 項 · %HTS% 項缺 HTS 稅號 · %SCOPE% 項缺 scope 文本 · 最近核實 %DATE%"
   },
   "adcvdchecker": {
     "eyebrow": "免費工具",
@@ -2626,7 +2629,9 @@
     "rateHowTitle": "如何核保證金率",
     "rateHowBody": "1）先確認產品在 scope 內。2）拿到生產商和出口商的英文法定全稱，拼寫須與 Commerce 記錄一致。3）由報關行在 ACE 裡查該生產商/出口商組合的 cash deposit rate——那是申報時真正用的數。4）按案號在 ACCESS / Federal Register 核發令公告和最新行政複審。未被單獨列名的廠家按 country-wide / all-others 率繳；保證金是預估，最終稅額在行政複審清算後多退少補。",
     "rateAccessLink": "ACCESS case search",
-    "rateFrLink": "Federal Register search"
+    "rateFrLink": "Federal Register search",
+    "riskInsufficient": "資訊不足",
+    "scopeNone": "僅檢索命中——非 scope 匹配"
   },
   "drayage": {
     "title": "拖櫃下單",

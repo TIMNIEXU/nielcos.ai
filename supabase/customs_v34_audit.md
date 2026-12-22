@@ -1,0 +1,175 @@
+# customs_v34 audit — AD/CVD HTS backfill + name cleanup (2026-12-21)
+
+Recovered HTS for **129 of 157** cases missing hts_references, extracted from Federal Register scope appendices (full text fetched 2026-12-21, 111 notices downloaded, no 429 stop). **28 cases remain NULL** — no extractable HTS list in their notices; UI flags them Data incomplete.
+
+## Recovered (case · country · product · #HTS · source FR doc)
+
+- A-201-856 · Mexico · Oil Country Tubular Goods · 85 codes · FR 2022-21170 (2022-09-29)
+- A-351-856 · Brazil · Aluminum Foil · 17 codes · FR 2021-20537 (2021-09-23)
+- A-351-860 · Brazil · Ferrosilicon · 6 codes · FR 2025-05301 (2025-03-28)
+- A-351-864 · Brazil · Hard Empty Capsules · 6 codes · FR 2026-03484 (2026-02-23)
+- A-357-824 · Argentina · Oil Country Tubular Goods · 55 codes · FR E7-12120 (2007-06-22)
+- A-428-850 · Germany · Thermal Paper · 2 codes · FR 2021-21301 (2021-09-30)
+- A-455-808 · Poland · Dioctyl Terephthalate · 3 codes · FR 2025-05316 (2025-03-28)
+- A-469-821 · Spain · Prestressed Concrete Steel Wire Strand · 2 codes · FR 2021-07308 (2021-04-09)
+- A-469-822 · Spain · Methionine · 2 codes · FR 2021-15753 (2021-07-23)
+- A-489-833 · Türkiye · Large Diameter Welded Pipe · 13 codes · FR 2025-08506 (2025-05-14)
+- A-489-852 · Türkiye · Dioctyl Terephthalate · 3 codes · FR 2025-05318 (2025-03-28)
+- A-533-820 · India · Certain Hot-Rolled Carbon Steel Flat Products · 57 codes · FR 2025-19411 (2025-10-03)
+- A-533-857 · India · Certain Oil Country Tubular Goods · 85 codes · FR 2026-21530 (2026-10-22)
+- A-533-885 · India · Polyester Textured Yarn · 3 codes · FR 2025-11912 (2025-06-27)
+- A-533-899 · India · Granular Polytetrafluoroethylene Resin · 2 codes · FR 2022-01338 (2022-01-25)
+- A-533-922 · India · 2,4-Dichlorophenoxyacetic Acid · 7 codes · FR 2025-05885 (2025-04-07)
+- A-533-924 · India · Melamine,\4\ · 1 codes · FR 2025-06100 (2025-04-09)
+- A-533-930 · India · High Chrome Cast Iron Grinding Media · 1 codes · FR 2025-11175 (2025-06-18)
+- A-533-934 · India · Hard Empty Capsules · 6 codes · FR 2026-03484 (2026-02-23)
+- A-533-938 · India · Oleoresin Paprika · 5 codes · FR 2026-20690 (2026-10-08)
+- A-542-806 · Sri Lanka · Paper File Folders · 1 codes · FR 2025-18886 (2025-09-29)
+- A-549-817 · Thailand · Certain Hot-Rolled Carbon Steel Flat Products · 57 codes · FR 2025-19411 (2025-10-03)
+- A-549-849 · Thailand · Certain Paper Plates · 4 codes · FR 2025-01809 (2025-01-28)
+- A-549-850 · Thailand · Epoxy Resins · 8 codes · FR 2025-05754 (2025-04-03)
+- A-552-839 · Vietnam · Certain Paper Plates · 4 codes · FR 2025-01810 (2025-01-28)
+- A-552-845 · Vietnam · Thermoformed Molded Fiber Products · 7 codes · FR 2026-01604 (2026-01-27)
+- A-552-847 · Vietnam · Hard Empty Capsules · 6 codes · FR 2026-03484 (2026-02-23)
+- A-552-850 · Vietnam · Polypropylene Corrugated Boxes · 1 codes · FR 2026-14421 (2026-07-17)
+- A-552-851 · Vietnam · Hardwood and Decorative Plywood · 137 codes · FR 2026-23386 (2026-11-17)
+- A-557-819 · Malaysia · Prestressed Concrete Steel Wire Strand · 2 codes · FR 2021-07367 (2021-04-09)
+- A-557-828 · Malaysia · Ferrosilicon · 6 codes · FR 2025-05306 (2025-03-28)
+- A-560-812 · Indonesia · Certain Hot-Rolled Carbon Steel Flat Products · 57 codes · FR 2025-19411 (2025-10-03)
+- A-560-844 · Indonesia · Hardwood and Decorative Plywood · 137 codes · FR 2026-23386 (2026-11-17)
+- A-570-095 · China · Aluminum Wire and Cable · 2 codes · FR 2025-11232 (2025-06-18)
+- A-570-122 · China · Certain Corrosion Inhibitors · 3 codes · FR 2026-16052 (2026-08-06)
+- A-570-124 · China · Certain Vertical Shaft Engines Between 99cc and Up to 225cc, and Parts Thereof · 8 codes · FR 2026-21819 (2026-10-26)
+- A-570-160 · China · 2,4-Dichlorophenoxyacetic Acid · 7 codes · FR 2025-05886 (2025-04-07)
+- A-570-164 · China · Certain Paper Plates · 3 codes · FR 2026-24565 (2026-12-04)
+- A-570-168 · China · Alkyl Phosphate Esters · 3 codes · FR 2025-10630 (2025-06-11)
+- A-570-170 · China · Disposable Aluminum Containers, Pans, Trays · 11 codes · FR 2025-08089 (2025-05-08)
+- A-570-172 · China · Vanillin · 2 codes · FR 2025-14213 (2025-07-28)
+- A-570-176 · China · Certain Low Speed Personal Transportation Vehicles · 5 codes · FR 2025-15244 (2025-08-12)
+- A-570-178 · China · Certain Tungsten Shot · 2 codes · FR 2025-12975 (2025-07-11)
+- A-570-180 · China · Hexamine · 1 codes · FR 2025-17525 (2025-09-11)
+- A-570-182 · China · Thermoformed Molded Fiber Products · 7 codes · FR 2026-01604 (2026-01-27)
+- A-570-184 · China · Hard Empty Capsules · 6 codes · FR 2026-03484 (2026-02-23)
+- A-570-186 · China · Overhead Door Counterbalance Torsion Springs · 6 codes · FR 2026-01282 (2026-01-23)
+- A-570-188 · China · Float Glass Products · 19 codes · FR 2026-06647 (2026-04-06)
+- A-570-190 · China · Sol Gel Alumina-Based Ceramic Abrasive Grains · 19 codes · FR 2025-18882 (2025-09-29)
+- A-570-196 · China · Slag Pots · 7 codes · FR 2026-01454 (2026-01-26)
+- A-570-198 · China · Temporary Steel Fencing · 3 codes · FR 2026-09460 (2026-05-13)
+- A-570-209 · China · Fiberglass Door Panels · 5 codes · FR 2026-16033 (2026-08-06)
+- A-570-211 · China · Hardwood and Decorative Plywood · 137 codes · FR 2026-23386 (2026-11-17)
+- A-570-215 · China · L-lysine · 5 codes · FR 2026-18924 (2026-09-16)
+- A-570-219 · China · Van-Type Trailers and Subassemblies Thereof · 9 codes · FR 2026-21929 (2026-10-28)
+- A-570-865 · China · Certain Hot-Rolled Carbon Steel Flat Products · 57 codes · FR 2025-19411 (2025-10-03)
+- A-580-870 · South Korea · Certain Oil Country Tubular Goods · 85 codes · FR 2026-21530 (2026-10-22)
+- A-580-911 · South Korea · Thermal Paper · 2 codes · FR 2021-21303 (2021-09-30)
+- A-580-919 · South Korea · Epoxy Resins · 8 codes · FR 2025-05751 (2025-04-03)
+- A-580-921 · South Korea · Certain Monomers and Oligomers · 7 codes · FR 2026-15220 (2026-07-28)
+- A-583-835 · Taiwan · Certain Hot-Rolled Carbon Steel Flat Products · 57 codes · FR 2025-19411 (2025-10-03)
+- A-583-839 · Türkiye · Common Alloy Aluminum Sheet · 20 codes · FR 2026-19516 (2026-09-24)
+- A-583-875 · Taiwan · Dioctyl Terephthalate · 3 codes · FR 2025-05317 (2025-03-28)
+- A-583-876 · Taiwan · Epoxy Resins · 8 codes · FR 2025-05753 (2025-04-03)
+- A-583-879 · Taiwan · Certain Monomers and Oligomers · 7 codes · FR 2026-04766 (2026-03-11)
+- A-588-882 · Japan · Melamine · 1 codes · FR 99-22791 (1999-09-01)
+- A-588-883 · Japan · Lattice Boom Crawler Cranes · 5 codes · FR 2026-14950 (2026-07-23)
+- A-721-001 · Algeria · Steel Concrete Reinforcing Bar · 17 codes · FR 2026-08284 (2026-04-29)
+- A-821-829 · Russia · Granular Polytetrafluoroethylene Resin · 2 codes · FR 2022-01337 (2022-01-25)
+- A-823-811 · Ukraine · Certain Hot-Rolled Carbon Steel Flat Products · 57 codes · FR 2025-19411 (2025-10-03)
+- A-823-817 · Ukraine · Prestressed Concrete Steel Wire Strand · 2 codes · FR 2021-07369 (2021-04-09)
+- A-823-819 · Ukraine · Seamless Carbon and Alloy Steel Standard, Line, and Pressure Pipe · 37 codes · FR 2021-14137 (2021-07-02)
+- A-834-812 · Kazakhstan · Ferrosilicon · 6 codes · FR 2025-05304 (2025-03-28)
+- C-201-846 · Mexico · Sugar · 16 codes · FR 2015-24189 (2015-09-23)
+- C-331-806 · Ecuador · Certain Frozen Warmwater Shrimp · 24 codes · FR 2025-03614 (2025-03-06)
+- C-351-861 · Brazil · Ferrosilicon · 6 codes · FR 2025-05301 (2025-03-28)
+- C-428-853 · Germany · Melamine · 1 codes · FR 2024-28801 (2024-12-09)
+- C-475-841 · Italy · Forged Steel Fluid End Blocks · 7 codes · FR 2021-01979 (2021-01-29)
+- C-489-840 · Türkiye · Common Alloy Aluminum Sheet \4\ · 20 codes · FR 2026-19516 (2026-09-24)
+- C-507-601 · Iran · Roasted In Shell Pistachios · 1 codes · FR E7-23142 (2007-11-28)
+- C-523-816 · Oman · Aluminum Foil · 17 codes · FR 2021-20538 (2021-09-23)
+- C-533-886 · India · Polyester Textured Yarn · 3 codes · FR 2025-11912 (2025-06-27)
+- C-533-890 · India · Quartz Surface Products · 14 codes · FR 2026-00739 (2026-01-15)
+- C-533-900 · India · Granular Polytetrafluoroethylene Resin · 2 codes · FR 2022-01338 (2022-01-25)
+- C-533-923 · India · 2,4-Dichlorophenoxyacetic Acid · 7 codes · FR 2025-05885 (2025-04-07)
+- C-533-925 · India · Melamine,\6\ · 1 codes · FR 2025-06100 (2025-04-09)
+- C-533-929 · India · Ceramic Tile · 45 codes · FR 2025-11052 (2025-06-16)
+- C-533-931 · India · High Chrome Cast Iron Grinding Media · 1 codes · FR 2025-11175 (2025-06-18)
+- C-533-933 · India · Hexamethylenetetramine · 1 codes · FR 2026-00093 (2026-01-07)
+- C-533-939 · India · Oleoresin Paprika · 5 codes · FR 2026-20690 (2026-10-08)
+- C-533-941 · India · Certain Freight Rail Couplers and Parts Thereof · 10 codes · FR 2026-23625 (2026-11-20)
+- C-533-943 · India · Crystalline Silicon Photovoltaic Cells, Whether or Not Assembled Into Modules · 16 codes · FR 2026-22824 (2026-11-09)
+- C-533-945 · India · Chromium Trioxide · 1 codes · FR 2026-24567 (2026-12-04)
+- C-552-840 · Vietnam · Certain Paper Plates · 4 codes · FR 2025-01810 (2025-01-28)
+- C-552-846 · Vietnam · Thermoformed Molded Fiber Products · 7 codes · FR 2026-01605 (2026-01-27)
+- C-552-852 · Vietnam · Hardwood and Decorative Plywood · 139 codes · FR 2026-23393 (2026-11-17)
+- C-553-002 · Laos · Silicon Metal · 3 codes · FR 2026-07466 (2026-04-16)
+- C-553-004 · Laos · Crystalline Silicon Photovoltaic Cells, Whether or Not Assembled Into Modules · 16 codes · FR 2026-22824 (2026-11-09)
+- C-555-006 · Cambodia · Paper File Folders · 1 codes · FR 2026-03419 (2026-02-20)
+- C-557-829 · Malaysia · Ferrosilicon · 6 codes · FR 2025-05306 (2025-03-28)
+- C-557-833 · Malaysia · Float Glass Products · 19 codes · FR 2026-06649 (2026-04-06)
+- C-560-845 · Indonesia · Hardwood and Decorative Plywood · 139 codes · FR 2026-23393 (2026-11-17)
+- C-560-847 · Indonesia · Crystalline Silicon Photovoltaic Cells, Whether or Not Assembled Into Modules · 16 codes · FR 2026-22824 (2026-11-09)
+- C-570-096 · China · Aluminum Wire and Cable · 2 codes · FR 2025-11232 (2025-06-18)
+- C-570-123 · China · Certain Corrosion Inhibitors · 3 codes · FR 2026-16052 (2026-08-06)
+- C-570-125 · China · Certain Vertical Shaft Engines Between 99 Cubic Centimeters and Up to 225cc, and Parts Thereof · 8 codes · FR 2026-21819 (2026-10-26)
+- C-570-153 · China · Certain Paper Shopping Bags · 2 codes · FR 2024-11477 (2024-05-24)
+- C-570-165 · China · Certain Paper Plates · 3 codes · FR 2026-24565 (2026-12-04)
+- C-570-169 · China · Alkyl Phosphate Esters · 3 codes · FR 2025-10630 (2025-06-11)
+- C-570-173 · China · Vanillin · 2 codes · FR 2025-14213 (2025-07-28)
+- C-570-177 · China · Certain Low Speed Personal Transportation Vehicles · 5 codes · FR 2025-15244 (2025-08-12)
+- C-570-179 · China · Certain Tungsten Shot · 2 codes · FR 2025-12975 (2025-07-11)
+- C-570-181 · China · Hexamine · 1 codes · FR 2025-17525 (2025-09-11)
+- C-570-183 · China · Thermoformed Molded Fiber Products · 7 codes · FR 2026-01605 (2026-01-27)
+- C-570-187 · China · Overhead Door Counterbalance Torsion Springs · 6 codes · FR 2026-01282 (2026-01-23)
+- C-570-189 · China · Float Glass Products · 19 codes · FR 2026-06649 (2026-04-06)
+- C-570-191 · China · Sol Gel Alumina-Based Ceramic Abrasive Grains · 19 codes · FR 2025-18882 (2025-09-29)
+- C-570-197 · China · Slag Pots · 7 codes · FR 2026-01454 (2026-01-26)
+- C-570-199 · China · Temporary Steel Fencing · 3 codes · FR 2026-09460 (2026-05-13)
+- C-570-210 · China · Fiberglass Door Panels · 5 codes · FR 2026-16033 (2026-08-06)
+- C-570-212 · China · Hardwood and Decorative Plywood · 139 codes · FR 2026-23393 (2026-11-17)
+- C-570-216 · China · L-lysine · 5 codes · FR 2026-18924 (2026-09-16)
+- C-570-218 · China · Van-Type Trailers and Subassemblies Thereof · 9 codes · FR 2026-21929 (2026-10-28)
+- C-570-224 · China · Truck Bed Covers · 1 codes · FR 2026-25276 (2026-12-14)
+- C-580-920 · South Korea · Epoxy Resins · 8 codes · FR 2025-05751 (2025-04-03)
+- C-583-877 · Taiwan · Epoxy Resins · 8 codes · FR 2025-05753 (2025-04-03)
+- C-583-880 · Taiwan · Certain Monomers and Oligomers · 7 codes · FR 2026-04766 (2026-03-11)
+- C-721-002 · Algeria · Steel Concrete Reinforcing Bar · 16 codes · FR 2026-13488 (2026-07-06)
+- C-834-813 · Kazakhstan · Ferrosilicon · 6 codes · FR 2025-05304 (2025-03-28)
+
+## Still missing HTS (28)
+
+- A-489-844 · Türkiye · Aluminum Foil
+- A-821-828 · Russia · Aluminum Foil
+- A-520-803 · United Arab Emirates · Polyethylene Terephthalate (Pet) Film
+- C-489-845 · Türkiye · Aluminum Foil
+- A-421-817 · Netherlands · Melamine
+- C-533-894 · India · Forged Steel Fluid End Blocks
+- C-570-116 · China · Forged Steel Fluid End Blocks
+- A-357-825 · Argentina · White Grape Juice Concentrate
+- C-357-826 · Argentina · White Grape Juice Concentrate
+- A-570-896 · China · Magnesium Metal
+- C-714-001 · Morocco · Phosphate Fertilizers
+- C-821-824 · Russia · Phosphate Fertilizers
+- A-557-827 · Malaysia · Dioctyl Terephthalate
+- C-570-161 · China · 2,4-Dichlorophenoxyacetic Acid
+- C-570-065 · China · Stainless Steel Flanges
+- A-201-820 · Mexico · Fresh Tomatoes
+- A-549-842 · Thailand · Passenger Vehicle and Light Truck Tires
+- A-549-839 · Thailand · Steel Propane Cylinders
+- A-570-064 · China · Stainless Steel Flanges
+- A-570-086 · China · Steel Propane Cylinders
+- C-570-087 · China · Steel Propane Cylinders
+- A-533-843 · India · Lined Paper Products
+- A-580-903 · South Korea · Polyethylene Terephthalate Sheet
+- A-570-901 · China · Certain Lined Paper Products
+- C-533-844 · India · Lined Paper Products
+- A-533-877 · India · Stainless Steel Flanges
+- C-533-878 · India · Stainless Steel Flanges
+- A-357-818 · Argentina · Lemon Juice
+
+## Name cleanup (original preserved in product_name_original)
+
+- A-570-939: `8/1/5-7/31/26 Tow-Behind Lawn Groomers And Parts Thereof` → `Tow-Behind Lawn Groomers and Parts Thereof`
+- A-570-502: `12/30/24-4/ and Lids, 30/26 Iron Construction Castings` → `Iron Construction Castings`
+- A-533-861: `5/1/25[dash]4/30/26 Polyethylene Terephthalate Resin` → `Polyethylene Terephthalate Resin`
+
+Extraction: same scope-window extractor as customs_v31 (extract_hts3), plus chapter 98/99 codes dropped. HTS lists are convenience references; written scope is dispositive. Spot check: A-721-001 appendix codes 7213.10.0000 / 7214.20.0000 / 7228.30.8010 present in extracted list.
+

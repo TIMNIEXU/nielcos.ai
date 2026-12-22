@@ -32,6 +32,8 @@ export default async function AdCvdPage({
     checkRate: t("checkRate"),
     loadMore: t("loadMore"),
     htsCodes: t("htsCodes"),
+    dataIncomplete: t("dataIncomplete"),
+    statsLine: t("statsLine"),
   };
 
   return (

@@ -26,6 +26,15 @@ type Labels = {
   checkRate: string;
   loadMore: string;
   htsCodes: string;
+  dataIncomplete: string;
+  statsLine: string;
+};
+
+type Stats = {
+  total: number;
+  missingHts: number;
+  missingScope: number;
+  lastVerified: string | null;
 };
 
 const PAGE = 100;
@@ -34,6 +43,7 @@ export default function AdCvdList({ t, locale }: { t: Labels; locale: string }) 
   const [items, setItems] = useState<Entry[] | null>(null);
   const [total, setTotal] = useState(0);
   const [origins, setOrigins] = useState<string[]>([]);
+  const [stats, setStats] = useState<Stats | null>(null);
   const [q, setQ] = useState("");
   const [origin, setOrigin] = useState("");
   const [ctype, setCtype] = useState("");
@@ -53,6 +63,7 @@ export default function AdCvdList({ t, locale }: { t: Labels; locale: string }) 
         if (seq.current !== my) return;
         setTotal(j.total ?? 0);
         if (j.origins?.length) setOrigins(j.origins);
+        if (j.stats) setStats(j.stats);
         setItems((prev) => (append && prev ? [...prev, ...(j.matches ?? [])] : j.matches ?? []));
       } catch {
         if (seq.current === my && !append) setItems([]);
@@ -109,12 +120,27 @@ export default function AdCvdList({ t, locale }: { t: Labels; locale: string }) 
         </select>
       </div>
 
-      <p className="mt-4 text-[13px] font-medium text-ink-soft">
-        {t.count.replace("%N%", String(total))}
-      </p>
+      {stats && (
+        <p className="mt-4 text-[13px] font-medium text-ink-soft">
+          {t.statsLine
+            .replace("%TOTAL%", String(stats.total))
+            .replace("%HTS%", String(stats.missingHts))
+            .replace("%SCOPE%", String(stats.missingScope))
+            .replace("%DATE%", stats.lastVerified ?? "—")}
+        </p>
+      )}
+      {/* Zero results must never read as "no AD/CVD exists" — show the
+          scope-review caveat instead of a bare "0 orders in effect". */}
+      {total > 0 && (
+        <p className="mt-4 text-[13px] font-medium text-ink-soft">
+          {t.count.replace("%N%", String(total))}
+        </p>
+      )}
 
       {items.length === 0 ? (
-        <p className="py-16 text-center text-[15px] text-muted">{t.empty}</p>
+        <p className="mx-auto max-w-2xl py-16 text-center text-[15px] leading-relaxed text-muted">
+          {t.empty}
+        </p>
       ) : (
         <div className="mt-4 overflow-x-auto rounded-2xl border border-line bg-white shadow-card">
           <table className="w-full text-left text-[13.5px]">
@@ -141,7 +167,11 @@ export default function AdCvdList({ t, locale }: { t: Labels; locale: string }) 
                     </td>
                     <td className="px-5 py-3.5 font-mono text-[12.5px] text-ink">
                       {codes.length === 0 ? (
-                        "—"
+                        /* Missing HTS in our census ≠ order does not apply:
+                           scope text is dispositive, flag the data gap. */
+                        <span className="rounded-full bg-amber-100 px-2.5 py-1 font-sans text-[12px] font-bold text-amber-800">
+                          {t.dataIncomplete}
+                        </span>
                       ) : (
                         <>
                           <button
