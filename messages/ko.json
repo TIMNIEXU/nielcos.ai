@@ -137,7 +137,7 @@
       {
         "value": "6,857",
         "label": "HTS 관세율",
-        "delta": "USITC 2026 Rev 19 일정표"
+        "delta": "USITC 2026 Rev 24 일정표"
       },
       {
         "value": "24/7",
@@ -1633,9 +1633,9 @@
     "notePh": "리뷰 메모…",
     "submit": "리뷰 작성하기",
     "rationaleRule": "%RULE%와 일치함",
-    "ruleKeyword": "키워드 일치 · USITC HTS 2026 Rev 19",
+    "ruleKeyword": "키워드 일치 · USITC HTS 2026 Rev 24",
     "ruleExact10": "10자리 정확한 일치 · 추가 관세 규정",
-    "ruleExact8": "8자리 일정 일치 · USITC HTS 2026 Rev 19",
+    "ruleExact8": "8자리 일정 일치 · USITC HTS 2026 Rev 24",
     "pendingMigration": "리뷰가 마이그레이션 대기 중입니다: hts_review_decisions 테이블이 아직 생성되지 않았습니다.",
     "reviewSaved": "리뷰가 저장되었습니다.",
     "reviewFailed": "리뷰를 저장할 수 없습니다.",
@@ -1891,6 +1891,9 @@
     "notFound": "HTS 라이브러리에서 찾을 수 없습니다. 코드를 확인한 후 다시 시도해 주세요.",
     "lookupFailed": "조회에 실패했습니다. 다시 시도해 주세요.",
     "valueLabel": "선적 금액 (USD)",
+    "freightLabel": "국제 운임 (USD, 선택)",
+    "insuranceLabel": "화물 보험 (USD, 선택)",
+    "freightHint": "착지 비용에만 추가됩니다. 관세, HMF, MPF는 국제 운임과 보험을 제외한 화물(세관) 가치로 계산됩니다.",
     "qtyLabel": "수량",
     "qtyPh": "예: 1000",
     "qtyHint": "MFN 세율 %RATE%은(는) 단위당 부과됩니다 — 관세 계산을 위해 수량을 입력하세요.",
@@ -1920,6 +1923,8 @@
     "totalDutiesLabel": "총 관세액",
     "costTitle": "비용 내역",
     "baseCost": "기본 비용",
+    "freightRow": "국제 운임",
+    "insuranceRow": "화물 보험",
     "hmfRow": "항만 유지 관리비 (HMF)",
     "mpfRow": "상품 처리 수수료 (MPF)",
     "landedCost": "도착 가격",

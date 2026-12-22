@@ -137,7 +137,7 @@
       {
         "value": "6.857",
         "label": "Mức thuế HTS",
-        "delta": "Bảng thuế USITC 2026 Rev 19"
+        "delta": "Bảng thuế USITC 2026 Rev 24"
       },
       {
         "value": "24/7",
@@ -1891,6 +1891,9 @@
     "notFound": "Không tìm thấy trong thư viện HTS — hãy kiểm tra mã và thử lại.",
     "lookupFailed": "Không tìm thấy — hãy thử lại.",
     "valueLabel": "Giá trị lô hàng (USD)",
+    "freightLabel": "Cước vận tải quốc tế (USD, tùy chọn)",
+    "insuranceLabel": "Bảo hiểm hàng hóa (USD, tùy chọn)",
+    "freightHint": "Chỉ cộng vào chi phí đến nơi — thuế, HMF và MPF vẫn tính trên giá trị hàng (giá trị hải quan), không gồm cước quốc tế và bảo hiểm.",
     "qtyLabel": "Số lượng",
     "qtyPh": "ví dụ 1000",
     "qtyHint": "Thuế suất MFN %RATE% tính theo đơn vị — nhập số lượng để tính thuế.",
@@ -1920,6 +1923,8 @@
     "totalDutiesLabel": "Tổng số thuế",
     "costTitle": "Phân tích chi phí",
     "baseCost": "Chi phí cơ bản",
+    "freightRow": "Cước vận tải quốc tế",
+    "insuranceRow": "Bảo hiểm hàng hóa",
     "hmfRow": "Phí bảo trì cảng (HMF)",
     "mpfRow": "Phí xử lý hàng hóa (MPF)",
     "landedCost": "Chi phí nhập khẩu",

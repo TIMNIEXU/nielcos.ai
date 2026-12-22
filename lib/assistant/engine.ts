@@ -149,7 +149,7 @@ async function dutyAnswer(sb: Sb, htsNo: string, origin: string, zh: boolean, ct
   const warnings = allSugg.filter((s) => s.kind === "warning") as { text: string; text_zh?: string }[];
 
   const sources: Source[] = [
-    { label: zh ? "USITC HTS 2026 Rev 19" : "USITC HTS 2026 Rev 19", detail: htsNo },
+    { label: zh ? "USITC HTS 2026 Rev 24" : "USITC HTS 2026 Rev 24", detail: htsNo },
     ...suggestions.map((s) => ({ label: s.source, detail: `${s.duty_type} ${s.rate}%` })),
   ];
   if (warnings.some((w) => w.text.includes("Classic Section 301"))) {
@@ -204,7 +204,7 @@ async function htsKeywordAnswer(sb: Sb, kw: string, origin: string, zh: boolean,
     : `Tell me which one (e.g. the 1st) and I'll compute the full rate for ${origin}.`);
   return {
     text: lines.join("\n"),
-    sources: [{ label: "USITC HTS 2026 Rev 19", detail: zh ? "关键词匹配" : "keyword match" }], kind: "lookup",
+    sources: [{ label: "USITC HTS 2026 Rev 24", detail: zh ? "关键词匹配" : "keyword match" }], kind: "lookup",
     context: ctx,
   };
 }

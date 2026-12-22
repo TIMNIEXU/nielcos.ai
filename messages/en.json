@@ -137,7 +137,7 @@
       {
         "value": "6,857",
         "label": "HTS duty rates",
-        "delta": "USITC 2026 Rev 19 schedule"
+        "delta": "USITC 2026 Rev 24 schedule"
       },
       {
         "value": "24/7",
@@ -1859,9 +1859,9 @@
     "notePh": "Review note…",
     "submit": "Submit review",
     "rationaleRule": "Matched %RULE%",
-    "ruleKeyword": "keyword match · USITC HTS 2026 Rev 19",
+    "ruleKeyword": "keyword match · USITC HTS 2026 Rev 24",
     "ruleExact10": "10-digit exact match · additional-duty rules",
-    "ruleExact8": "8-digit schedule match · USITC HTS 2026 Rev 19",
+    "ruleExact8": "8-digit schedule match · USITC HTS 2026 Rev 24",
     "pendingMigration": "Review is pending migration: the hts_review_decisions table is not created yet.",
     "reviewSaved": "Review saved.",
     "reviewFailed": "Could not save the review.",
@@ -1891,6 +1891,9 @@
     "notFound": "Not found in the HTS library — check the code and try again.",
     "lookupFailed": "Lookup failed — try again.",
     "valueLabel": "Shipment value (USD)",
+    "freightLabel": "International freight (USD, optional)",
+    "insuranceLabel": "Cargo insurance (USD, optional)",
+    "freightHint": "Added to landed cost only — duties, HMF and MPF are still calculated on the shipment (customs) value, which excludes international freight and insurance.",
     "qtyLabel": "Quantity",
     "qtyPh": "e.g. 1000",
     "qtyHint": "MFN rate %RATE% is charged per unit — enter the quantity to compute the duty.",
@@ -1920,6 +1923,8 @@
     "totalDutiesLabel": "Total duties",
     "costTitle": "Cost breakdown",
     "baseCost": "Base cost",
+    "freightRow": "International freight",
+    "insuranceRow": "Cargo insurance",
     "hmfRow": "Harbor Maintenance Fee (HMF)",
     "mpfRow": "Merchandise Processing Fee (MPF)",
     "landedCost": "Landed cost",

@@ -30,7 +30,7 @@ function headingFromText(...parts: (string | null | undefined)[]): string | unde
 /* Section 301 "Forced Labor" (U.S. Note 52) headings are per-origin in the
    9903.05.xx series — the blanket FL rules in the DB carry no code in
    their note, so the heading is attached here by origin. Source:
-   supabase/customs_hts_full_p4.sql (USITC HTS 2026 Rev 19), 9903.05.20
+   supabase/customs_hts_full_p4.sql (USITC HTS 2026 Rev 24), 9903.05.20
    (Algeria) through 9903.05.84 (Vietnam). EU/Japan/South Korea/
    Switzerland/Taiwan each have a pair split by column-1 rate; the map
    uses the charging heading (column 1 below the cap), matching the

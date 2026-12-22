@@ -137,7 +137,7 @@
       {
         "value": "6,857",
         "label": "HTS関税率",
-        "delta": "USITC 2026 Rev 19 スケジュール"
+        "delta": "USITC 2026 Rev 24 スケジュール"
       },
       {
         "value": "24時間365日",
@@ -1633,9 +1633,9 @@
     "notePh": "レビューのメモ…",
     "submit": "レビューを投稿する",
     "rationaleRule": "%RULE% に一致しました",
-    "ruleKeyword": "キーワード一致 · USITC HTS 2026 Rev 19",
+    "ruleKeyword": "キーワード一致 · USITC HTS 2026 Rev 24",
     "ruleExact10": "10桁の完全一致 · 追加関税の規則",
-    "ruleExact8": "8桁のスケジュール照合 · USITC HTS 2026 Rev 19",
+    "ruleExact8": "8桁のスケジュール照合 · USITC HTS 2026 Rev 24",
     "pendingMigration": "レビューは移行待ちです：hts_review_decisions テーブルはまだ作成されていません。",
     "reviewSaved": "レビューが保存されました。",
     "reviewFailed": "レビューを保存できませんでした。",
@@ -1891,6 +1891,9 @@
     "notFound": "HTSライブラリに見つかりません。コードを確認してから、もう一度試してください。",
     "lookupFailed": "検索に失敗しました — もう一度お試しください。",
     "valueLabel": "出荷額（米ドル）",
+    "freightLabel": "国際運賃（USD、任意）",
+    "insuranceLabel": "貨物保険（USD、任意）",
+    "freightHint": "到着コストにのみ加算されます。関税・HMF・MPFは国際運賃と保険を含まない貨物（税関）価額で計算されます。",
     "qtyLabel": "数量",
     "qtyPh": "例：1000",
     "qtyHint": "MFN税率 %RATE% は単位あたり課税です — 関税を計算するために数量を入力してください。",
@@ -1920,6 +1923,8 @@
     "totalDutiesLabel": "関税総額",
     "costTitle": "費用の内訳",
     "baseCost": "基本費用",
+    "freightRow": "国際運賃",
+    "insuranceRow": "貨物保険",
     "hmfRow": "港湾維持費（HMF）",
     "mpfRow": "商品処理手数料（MPF）",
     "landedCost": "着荷価格",

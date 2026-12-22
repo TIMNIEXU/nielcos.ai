@@ -12,7 +12,7 @@ import { parseSpecificRate, unitLabel, type SpecificRate } from "@/lib/specificD
    Right: results — big duty rate, cost breakdown (base + duties + HMF +
    MPF = landed), per-line 9903 items, AD/CVD notice, disclaimer, CTA.
    All math in the browser. Rate data: public /api/public/duty-lookup
-   (USITC 2026 Rev 19 MFN + additional_duties suggestions). Figures are
+   (USITC 2026 Rev 24 MFN + additional_duties suggestions). Figures are
    estimates — the UI always says verify before relying. */
 
 type T = Record<string, string>;
@@ -98,6 +98,8 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
   const [hts, setHts] = useState("");
   const [htsDesc, setHtsDesc] = useState("");
   const [value, setValue] = useState("");
+  const [freight, setFreight] = useState("");
+  const [insurance, setInsurance] = useState("");
   const [origin, setOrigin] = useState("China");
   const [mode, setMode] = useState<"ocean" | "air">("ocean");
   const [entryDate, setEntryDate] = useState(todayStr());
@@ -256,10 +258,15 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
     const mpfRaw = (v * sched.rate) / 100;
     const mpf = v > 0 ? Math.min(sched.max, Math.max(sched.min, mpfRaw)) : 0;
     const hmf = mode === "ocean" && v > 0 ? (v * HMF_RATE) / 100 : 0;
-    const landed = v + duties + mpf + hmf;
-    return { v, lines, totalRate, duties, mpf, hmf, landed };
+    /* International freight + insurance join landed cost only. Duties,
+       HMF and MPF stay on the customs (transaction) value, which for
+       U.S. entry excludes international freight and insurance. */
+    const freightAmt = num(freight);
+    const insuranceAmt = num(insurance);
+    const landed = v + freightAmt + insuranceAmt + duties + mpf + hmf;
+    return { v, freightAmt, insuranceAmt, lines, totalRate, duties, mpf, hmf, landed };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [value, hts, htsDesc, mfnRate, mfnText, mfnSpecific, qty, rateSuggestions, exclDonation, mode, entryDate, origin, usContent, program, specialRates]);
+  }, [value, freight, insurance, hts, htsDesc, mfnRate, mfnText, mfnSpecific, qty, rateSuggestions, exclDonation, mode, entryDate, origin, usContent, program, specialRates]);
 
   const applyDirectResult = (data: any) => {
     if (data.found) {
@@ -402,6 +409,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
 
   const resetForm = () => {
     setQuery(""); setHts(""); setHtsDesc(""); setValue("");
+    setFreight(""); setInsurance("");
     setOrigin("China"); setMode("ocean"); setEntryDate(todayStr());
     setExclDonation(false); setLookupMsg(""); setCandidates([]);
     setSuggestions([]); setMfnRate(null); setMfnText(""); setMfnSpecific(null); setQty("");
@@ -419,6 +427,8 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
       `HTS ${hts || "—"} · origin ${origin} · value ${usd(calc.v)}\n` +
       `${linesTxt}\n` +
       `Total duties ${usd(calc.duties)} (${calc.totalRate.toFixed(2)}%)\n` +
+      (calc.freightAmt > 0 ? `International freight ${usd(calc.freightAmt)}\n` : "") +
+      (calc.insuranceAmt > 0 ? `Cargo insurance ${usd(calc.insuranceAmt)}\n` : "") +
       `HMF ${usd(calc.hmf)} · MPF ${usd(calc.mpf)}\n` +
       `Landed cost ${usd(calc.landed)}\n${t.disclaimerShort}`;
     try {
@@ -541,6 +551,31 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
               className={inputCls}
             />
           </div>
+
+          {/* international freight + insurance (landed cost only) */}
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className={lblCls}>{t.freightLabel}</label>
+              <input
+                value={freight}
+                onChange={(e) => setFreight(e.target.value)}
+                placeholder="0"
+                inputMode="decimal"
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={lblCls}>{t.insuranceLabel}</label>
+              <input
+                value={insurance}
+                onChange={(e) => setInsurance(e.target.value)}
+                placeholder="0"
+                inputMode="decimal"
+                className={inputCls}
+              />
+            </div>
+          </div>
+          <p className="-mt-3 text-[12px] text-faint">{t.freightHint}</p>
 
           {mfnSpecific && (
             <div>
@@ -755,6 +790,18 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
               <dt className="text-ink-soft">{t.baseCost}</dt>
               <dd className="font-semibold text-ink">{usd(calc.v)}</dd>
             </div>
+            {calc.freightAmt > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-ink-soft">{t.freightRow}</dt>
+                <dd className="font-semibold text-ink">{usd(calc.freightAmt)}</dd>
+              </div>
+            )}
+            {calc.insuranceAmt > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-ink-soft">{t.insuranceRow}</dt>
+                <dd className="font-semibold text-ink">{usd(calc.insuranceAmt)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-ink-soft">{t.totalDutiesLabel}</dt>
               <dd className="font-semibold text-ink">{usd(calc.duties)}</dd>
