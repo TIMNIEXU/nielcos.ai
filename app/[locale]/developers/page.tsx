@@ -8,6 +8,20 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+function Status({ kind }: { kind: "Live" | "Beta" | "Coming Soon" }) {
+  const cls =
+    kind === "Live"
+      ? "bg-ok-tint text-ok"
+      : kind === "Beta"
+        ? "bg-warn-tint text-ink"
+        : "bg-brand-tint text-brand";
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${cls}`}>
+      {kind}
+    </span>
+  );
+}
+
 function Code({ children }: { children: string }) {
   return (
     <pre className="overflow-x-auto rounded-2xl border border-line bg-ink px-5 py-4 text-[13px] leading-relaxed text-white/90">
@@ -88,6 +102,7 @@ export default async function DevelopersPage({
                       {e.m}
                     </span>
                     <code className="font-mono text-[14px] font-semibold text-ink">{e.p}</code>
+                    <Status kind="Live" />
                   </p>
                   <p className="mt-3 text-[14px] leading-relaxed text-muted">{e.d}</p>
                 </div>
@@ -102,6 +117,37 @@ export default async function DevelopersPage({
           </Reveal>
           <Reveal className="mt-4">
             <p className="text-[13.5px] leading-relaxed text-faint">{t("respNote")}</p>
+          </Reveal>
+          <Reveal delay={80} className="mt-4">
+            <div className="dash-card p-6 sm:p-8">
+              <h3 className="flex items-center gap-3 text-[17px] font-bold text-ink">
+                {t("specTitle")} <Status kind="Live" />
+              </h3>
+              <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">
+                {t("specSub")}
+              </p>
+              <a
+                href="/openapi.json"
+                download
+                className="mt-4 inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-[14px] font-bold text-white transition-all hover:-translate-y-0.5 hover:bg-brand-deep"
+              >
+                {t("specBtn")} ↓
+              </a>
+            </div>
+          </Reveal>
+          <Reveal delay={120} className="mt-4">
+            <div className="dash-card p-6 sm:p-8">
+              <h3 className="text-[17px] font-bold text-ink">{t("errTitle")}</h3>
+              <p className="mt-3 text-[14px] leading-relaxed text-ink-soft">
+                {t("errP1")}
+              </p>
+              <div className="mt-4">
+                <Code>{`# 404
+{ "error": "not_found",
+  "detail": "No shipment matches that identifier.",
+  "request_id": "…", "retryable": false }`}</Code>
+              </div>
+            </div>
           </Reveal>
         </section>
 
@@ -129,15 +175,28 @@ export default async function DevelopersPage({
             <Code>{`import { createHmac, timingSafeEqual } from "crypto";
 
 const sig = req.headers["x-niel-signature"]; // "sha256=<hex>"
+
+// 1. Header must exist and be well-formed (never throw on missing sig).
+if (typeof sig !== "string" || !/^sha256=[0-9a-f]{64}$/.test(sig)) {
+  return res.status(400).end("bad signature header");
+}
+
+// 2. Constant-time compare against HMAC of the RAW body.
 const expected =
   "sha256=" +
   createHmac("sha256", process.env.NIEL_WEBHOOK_SECRET)
     .update(rawBody)
     .digest("hex");
-
 const ok =
   sig.length === expected.length &&
-  timingSafeEqual(Buffer.from(sig), Buffer.from(expected));`}</Code>
+  timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+if (!ok) return res.status(401).end("signature mismatch");
+
+// 3. Replay window: reject stale deliveries.
+const { event, delivered_at, data } = JSON.parse(rawBody);
+if (Math.abs(Date.now() - Date.parse(delivered_at)) > 5 * 60_000) {
+  return res.status(400).end("stale delivery");
+}`}</Code>
           </Reveal>
         </section>
 
@@ -146,6 +205,7 @@ const ok =
           <SectionHead align="left" eyebrow="04" title={t("ediTitle")} sub={t("ediSub")} />
           <Reveal className="mt-8">
             <div className="dash-card space-y-3 p-6 sm:p-8">
+              <p><Status kind="Beta" /></p>
               <p className="text-[14.5px] leading-relaxed text-ink-soft">{t("ediP1")}</p>
               <p className="text-[14.5px] leading-relaxed text-ink-soft">{t("ediP2")}</p>
             </div>
