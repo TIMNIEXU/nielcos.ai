@@ -112,6 +112,10 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
   const [usContent, setUsContent] = useState("");
 
   const [lookingUp, setLookingUp] = useState(false);
+  /* A duty result is only valid for the exact HTS/origin it was looked
+     up with. Any input change, in-flight lookup, failure or not-found
+     clears it — a stale rate must never stay on screen (P0). */
+  const [resultValid, setResultValid] = useState(false);
   const [lookupMsg, setLookupMsg] = useState("");
   const [candidates, setCandidates] = useState<Candidate[]>([]);
   const [suggestions, setSuggestions] = useState<Suggestion[]>([]);
@@ -263,10 +267,19 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
        U.S. entry excludes international freight and insurance. */
     const freightAmt = num(freight);
     const insuranceAmt = num(insurance);
-    const landed = v + freightAmt + insuranceAmt + duties + mpf + hmf;
-    return { v, freightAmt, insuranceAmt, lines, totalRate, duties, mpf, hmf, landed };
+    const preLogistics = v + duties + mpf + hmf;
+    const landed = preLogistics + freightAmt + insuranceAmt;
+    return { v, freightAmt, insuranceAmt, lines, totalRate, duties, mpf, hmf, preLogistics, landed };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, freight, insurance, hts, htsDesc, mfnRate, mfnText, mfnSpecific, qty, rateSuggestions, exclDonation, mode, entryDate, origin, usContent, program, specialRates]);
+
+  const clearResult = () => {
+    setResultValid(false);
+    setHts(""); setHtsDesc("");
+    setMfnRate(null); setMfnText(""); setMfnSpecific(null); setQty("");
+    setSuggestions([]); setSpecialRates([]); setProgram("");
+    setExclDonation(false);
+  };
 
   const applyDirectResult = (data: any) => {
     if (data.found) {
@@ -291,11 +304,19 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
       setLookupMsg(
         `${data.hts_no}${data.revision ? ` (${data.revision})` : ""}`
       );
+      setSuggestions((data.duty_suggestions ?? []) as Suggestion[]);
+      setSpecialRates((data.special_rates ?? []) as SpecialSegment[]);
+      /* Unknown/unparseable base rate is NOT 0%: keep result invalid
+         (Send/CTA disabled, totals show Pending) until rate is known. */
+      const rateKnown =
+        data.general_rate != null ||
+        parseSpecificRate(data.rate_text ?? "") != null ||
+        /^free$/i.test(String(data.rate_text ?? "").trim());
+      setResultValid(rateKnown);
     } else {
+      clearResult();
       setLookupMsg(t.notFound);
     }
-    setSuggestions((data.duty_suggestions ?? []) as Suggestion[]);
-    setSpecialRates((data.special_rates ?? []) as SpecialSegment[]);
   };
 
   const lookupDirect = async (htsDigits: string) => {
@@ -305,8 +326,18 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
     if (metalWeight.trim()) p.set("metal_weight_pct", metalWeight.trim());
     if (metalOrigin) p.set("metal_origin", metalOrigin);
     if (usContent.trim()) p.set("us_content_pct", usContent.trim());
-    const res = await fetch(`/api/public/duty-lookup?${p.toString()}`);
-    applyDirectResult(await res.json());
+    setLookingUp(true);
+    clearResult();
+    try {
+      const res = await fetch(`/api/public/duty-lookup?${p.toString()}`);
+      if (!res.ok) throw new Error(String(res.status));
+      applyDirectResult(await res.json());
+    } catch {
+      clearResult();
+      setLookupMsg(t.lookupFailed);
+    } finally {
+      setLookingUp(false);
+    }
   };
 
   /* Re-run the lookup when the Section 232 inputs (or origin / entry
@@ -328,6 +359,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
     setLookingUp(true);
     setLookupMsg("");
     setCandidates([]);
+    clearResult();
     try {
       if (code.length >= 6) {
         await lookupDirect(code);
@@ -345,6 +377,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
       setCandidates(cs);
       setLookupMsg(cs.length ? t.pickCandidate : t.notFound);
     } catch {
+      clearResult();
       setLookupMsg(t.lookupFailed);
     } finally {
       setLookingUp(false);
@@ -415,10 +448,11 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
     setSuggestions([]); setMfnRate(null); setMfnText(""); setMfnSpecific(null); setQty("");
     setSpecialRates([]); setProgram("");
     setMetalSel(""); setMetalWeight(""); setMetalOrigin(""); setUsContent("");
-    setImportMsg(""); setCopied(false);
+    setImportMsg(""); setCopied(false); setResultValid(false);
   };
 
   const sendResults = async () => {
+    if (!resultValid || lookingUp) return;
     const linesTxt = calc.lines
       .map((l) => `${l.code} — ${l.label}: ${l.rate ?? l.rateText ?? ""}% = ${usd(l.amount)}`)
       .join("\n");
@@ -486,14 +520,17 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
               <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint">⌕</span>
               <input
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  if (resultValid || hts) { clearResult(); setLookupMsg(""); }
+                }}
                 onKeyDown={(e) => e.key === "Enter" && doLookup()}
                 placeholder={t.searchPh}
                 className={`${inputCls} pl-10 pr-10`}
               />
               {query && (
                 <button
-                  onClick={() => { setQuery(""); setCandidates([]); }}
+                  onClick={() => { setQuery(""); setCandidates([]); clearResult(); setLookupMsg(""); }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink"
                   aria-label={t.clearSearch}
                 >
@@ -712,18 +749,18 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
             </div>
           )}
 
-          {/* exclusions */}
+          {/* exclusions — only when an actual 301-FL line is present */}
+          {has301FL && (
           <div>
             <label className={lblCls}>{t.exclTitle}</label>
             <label
               className={`flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3 ${
                 exclDonation ? "border-brand bg-brand-tint/50" : "border-line bg-white"
-              } ${!has301FL ? "opacity-60" : ""}`}
+              }`}
             >
               <input
                 type="checkbox"
                 checked={exclDonation}
-                disabled={!has301FL}
                 onChange={(e) => setExclDonation(e.target.checked)}
                 className="mt-1 h-4 w-4 accent-brand"
               />
@@ -745,6 +782,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
             </label>
             <p className="mt-1.5 text-[12px] text-faint">{t.exclNote}</p>
           </div>
+          )}
         </div>
       </div>
 
@@ -754,34 +792,43 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
           <h2 className="text-[17px] font-bold text-ink">{t.resultsTitle}</h2>
           <button
             onClick={sendResults}
-            disabled={!hts}
+            disabled={!resultValid || lookingUp}
             className="rounded-lg bg-brand px-4 py-1.5 text-[13.5px] font-bold text-white hover:bg-brand-dark disabled:opacity-40"
           >
             {copied ? `✓ ${t.copied}` : `➤ ${t.sendResults}`}
           </button>
         </div>
 
-        {/* AD/CVD notice */}
+        {/* AD/CVD notice — only after a matched HTS/origin lookup */}
+        {resultValid && (
         <div className="mb-5 rounded-xl border border-brand/30 bg-white p-4 text-[13px] leading-relaxed text-ink">
           <p className="font-semibold text-brand">ⓘ {t.adTitle}</p>
           <a href={`/${locale}/contact`} className="mt-1 inline-block font-semibold text-brand underline">
             {t.adCta}
           </a>
         </div>
+        )}
 
         {/* big rate */}
         <div className="rounded-2xl border border-line bg-white p-6">
           <p className="text-[13.5px] font-medium text-ink-soft">{t.dutyRateLabel}</p>
-          <p className="mt-1 text-[52px] font-bold leading-none tracking-tight text-brand">
-            {calc.totalRate.toFixed(2)}
-            <span className="text-[28px]">%</span>
-          </p>
+          {resultValid ? (
+            <p className="mt-1 text-[52px] font-bold leading-none tracking-tight text-brand">
+              {calc.totalRate.toFixed(2)}
+              <span className="text-[28px]">%</span>
+            </p>
+          ) : (
+            <p className="mt-1 text-[28px] font-bold leading-tight text-faint">{t.pending}</p>
+          )}
           <div className="mt-4 flex items-baseline justify-between border-t border-line pt-3">
             <span className="text-[14px] font-bold text-ink">{t.totalDutiesLabel}</span>
-            <span className="text-[18px] font-bold text-brand">{usd(calc.duties)}</span>
+            <span className="text-[18px] font-bold text-brand">{resultValid ? usd(calc.duties) : t.pending}</span>
           </div>
         </div>
 
+        {!resultValid && (
+          <p className="mt-4 text-[12.5px] text-faint">{t.resultPending}</p>
+        )}
         {/* cost breakdown */}
         <div className="mt-4 rounded-2xl border border-line bg-white p-6">
           <p className="mb-3 text-[13.5px] font-medium text-ink-soft">{t.costTitle}</p>
@@ -790,26 +837,14 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
               <dt className="text-ink-soft">{t.baseCost}</dt>
               <dd className="font-semibold text-ink">{usd(calc.v)}</dd>
             </div>
-            {calc.freightAmt > 0 && (
-              <div className="flex justify-between">
-                <dt className="text-ink-soft">{t.freightRow}</dt>
-                <dd className="font-semibold text-ink">{usd(calc.freightAmt)}</dd>
-              </div>
-            )}
-            {calc.insuranceAmt > 0 && (
-              <div className="flex justify-between">
-                <dt className="text-ink-soft">{t.insuranceRow}</dt>
-                <dd className="font-semibold text-ink">{usd(calc.insuranceAmt)}</dd>
-              </div>
-            )}
             <div className="flex justify-between">
               <dt className="text-ink-soft">{t.totalDutiesLabel}</dt>
-              <dd className="font-semibold text-ink">{usd(calc.duties)}</dd>
+              <dd className="font-semibold text-ink">{resultValid ? usd(calc.duties) : t.pending}</dd>
             </div>
             {mode === "ocean" && (
               <div className="flex justify-between">
                 <dt className="text-ink-soft">{t.hmfRow}</dt>
-                <dd className="font-semibold text-ink">{usd(calc.hmf)}</dd>
+                <dd className="font-semibold text-ink">{resultValid ? usd(calc.hmf) : t.pending}</dd>
               </div>
             )}
             <div className="flex justify-between">
@@ -817,17 +852,36 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
                 {t.mpfRow}
                 <span className="ml-1 text-[12px] text-faint">({sched.fy})</span>
               </dt>
-              <dd className="font-semibold text-ink">{usd(calc.mpf)}</dd>
+              <dd className="font-semibold text-ink">{resultValid ? usd(calc.mpf) : t.pending}</dd>
             </div>
+            <div className="flex justify-between border-t border-line pt-2.5">
+              <dt className="font-semibold text-ink">{t.preLogistics}</dt>
+              <dd className="font-bold text-ink">{resultValid ? usd(calc.preLogistics) : t.pending}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-ink-soft">{t.freightRow}</dt>
+              <dd className="font-semibold text-ink">{calc.freightAmt > 0 ? usd(calc.freightAmt) : t.pending}</dd>
+            </div>
+            {calc.insuranceAmt > 0 && (
+              <div className="flex justify-between">
+                <dt className="text-ink-soft">{t.insuranceRow}</dt>
+                <dd className="font-semibold text-ink">{usd(calc.insuranceAmt)}</dd>
+              </div>
+            )}
             <div className="flex justify-between border-t border-line pt-3">
               <dt className="font-bold text-ink">{t.landedCost}</dt>
-              <dd className="text-[20px] font-bold text-brand">{usd(calc.landed)}</dd>
+              <dd className="text-[20px] font-bold text-brand">
+                {resultValid ? usd(calc.landed) : t.pending}
+                {resultValid && calc.freightAmt === 0 && (
+                  <span className="ml-1 text-[12px] font-semibold text-faint">+ {t.freightRow}: {t.pending}</span>
+                )}
+              </dd>
             </div>
           </dl>
         </div>
 
         {/* line items */}
-        {calc.lines.length > 0 && (
+        {resultValid && calc.lines.length > 0 && (
           <div className="mt-6">
             <div className="mb-2 flex items-baseline justify-between">
               <p className="text-[14px] font-bold text-ink">{t.lineTitle.replace("%N%", "1")}</p>
@@ -847,7 +901,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
                   </div>
                   <div className="flex shrink-0 items-center gap-5">
                     <span className="text-[13.5px] font-semibold text-ink">
-                      {l.rate != null ? (l.rate === 0 ? t.free : `${l.rate}%`) : l.rateText ?? t.free}
+                      {l.rate != null ? (l.rate === 0 ? t.free : `${l.rate}%`) : l.rateText ?? t.pending}
                     </span>
                     <span className="w-20 text-right text-[13.5px] font-bold text-ink">
                       {usd(l.amount)}
@@ -862,7 +916,9 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
         <p className="mt-6 rounded-xl bg-amber-50 p-4 text-[12.5px] leading-relaxed text-amber-800">
           {t.disclaimer}
         </p>
-        <FunnelCtas locale={locale} hts={hts} description={query} />
+        {resultValid && !lookingUp && (
+          <FunnelCtas locale={locale} hts={hts} description={query} />
+        )}
       </div>
     </div>
   );
