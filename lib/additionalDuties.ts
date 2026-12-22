@@ -17,8 +17,56 @@ export type DutyRule = {
 };
 
 export type DutySuggestion =
-  | { kind: "rate"; duty_type: string; rate: number; source: string; note: string; basis: string }
+  | { kind: "rate"; duty_type: string; rate: number; source: string; note: string; basis: string; heading?: string }
   | { kind: "warning"; text: string; text_zh?: string };
+
+/* Chapter 99 heading for a duty line, pulled from the rule note/source
+   when the data carries one (e.g. "List 4A (9903.88.15)"). */
+function headingFromText(...parts: (string | null | undefined)[]): string | undefined {
+  const m = /9903\.\d{2}\.\d{2,}/.exec(parts.filter(Boolean).join(" "));
+  return m ? m[0] : undefined;
+}
+
+/* Section 301 "Forced Labor" (U.S. Note 52) headings are per-origin in the
+   9903.05.xx series — the blanket FL rules in the DB carry no code in
+   their note, so the heading is attached here by origin. Source:
+   supabase/customs_hts_full_p4.sql (USITC HTS 2026 Rev 19), 9903.05.20
+   (Algeria) through 9903.05.84 (Vietnam). EU/Japan/South Korea/
+   Switzerland/Taiwan each have a pair split by column-1 rate; the map
+   uses the charging heading (column 1 below the cap), matching the
+   capped-rate FL rules for those origins. */
+const FL_HEADING: Record<string, string> = {
+  "ALGERIA": "9903.05.20", "ANGOLA": "9903.05.21", "ARGENTINA": "9903.05.22",
+  "AUSTRALIA": "9903.05.23", "BAHAMAS": "9903.05.24", "THE BAHAMAS": "9903.05.24",
+  "BAHRAIN": "9903.05.25", "BANGLADESH": "9903.05.26", "BRAZIL": "9903.05.27",
+  "CAMBODIA": "9903.05.28", "CANADA": "9903.05.29", "CHILE": "9903.05.30",
+  "CHINA": "9903.05.31", "COLOMBIA": "9903.05.32", "COSTA RICA": "9903.05.33",
+  "DOMINICAN REPUBLIC": "9903.05.34", "THE DOMINICAN REPUBLIC": "9903.05.34",
+  "ECUADOR": "9903.05.35", "EGYPT": "9903.05.36", "EL SALVADOR": "9903.05.37",
+  "EUROPEAN UNION": "9903.05.39", "GUATEMALA": "9903.05.40", "GUYANA": "9903.05.41",
+  "HONDURAS": "9903.05.42", "HONG KONG": "9903.05.43", "HONG KONG, CHINA": "9903.05.43",
+  "INDIA": "9903.05.44", "INDONESIA": "9903.05.45", "IRAQ": "9903.05.46",
+  "ISRAEL": "9903.05.47", "JAPAN": "9903.05.49", "JORDAN": "9903.05.50",
+  "KAZAKHSTAN": "9903.05.51", "KUWAIT": "9903.05.52", "LIBYA": "9903.05.53",
+  "MALAYSIA": "9903.05.54", "MEXICO": "9903.05.55", "MOROCCO": "9903.05.56",
+  "NEW ZEALAND": "9903.05.57", "NICARAGUA": "9903.05.58", "NIGERIA": "9903.05.59",
+  "NORWAY": "9903.05.60", "OMAN": "9903.05.61", "PAKISTAN": "9903.05.62",
+  "PERU": "9903.05.63", "PHILIPPINES": "9903.05.64", "THE PHILIPPINES": "9903.05.64",
+  "QATAR": "9903.05.65", "RUSSIA": "9903.05.66", "SAUDI ARABIA": "9903.05.67",
+  "SINGAPORE": "9903.05.68", "SOUTH AFRICA": "9903.05.69", "SOUTH KOREA": "9903.05.71",
+  "SRI LANKA": "9903.05.72", "SWITZERLAND": "9903.05.74", "TAIWAN": "9903.05.76",
+  "THAILAND": "9903.05.77", "TRINIDAD AND TOBAGO": "9903.05.78", "TURKEY": "9903.05.79",
+  "UNITED ARAB EMIRATES": "9903.05.80", "UNITED KINGDOM": "9903.05.81",
+  "URUGUAY": "9903.05.82", "VENEZUELA": "9903.05.83", "VIETNAM": "9903.05.84",
+};
+/* EU member states share the EU headings 9903.05.38/.39. */
+for (const m of [
+  "AUSTRIA", "BELGIUM", "BULGARIA", "CROATIA", "CYPRUS", "CZECH REPUBLIC",
+  "DENMARK", "ESTONIA", "FINLAND", "FRANCE", "GERMANY", "GREECE", "HUNGARY",
+  "IRELAND", "ITALY", "LATVIA", "LITHUANIA", "LUXEMBOURG", "MALTA",
+  "NETHERLANDS", "POLAND", "PORTUGAL", "ROMANIA", "SLOVAKIA", "SLOVENIA",
+  "SPAIN", "SWEDEN",
+]) FL_HEADING[m] = "9903.05.39";
 
 /* Section 232 metals scope row (hts_232_scope, customs_v23): HTS-specific
    article/derivative membership per metal from CBP's Metals HTS List
@@ -167,6 +215,13 @@ export function suggestAdditionalDuties(
       source: best.source,
       note: best.note,
       basis: best.basis,
+      heading:
+        headingFromText(best.note, best.source) ??
+        (best.duty_type === "301-FL"
+          ? FL_HEADING[org]
+          : best.duty_type === "232" && best.note.includes("Annex I-A")
+            ? "9903.82.02" // steel/aluminum/copper articles, Note 16(c)(i)-(v)
+            : undefined),
     });
   }
 
@@ -233,6 +288,7 @@ export function suggestAdditionalDuties(
                   ? "Section 232 metals: article contains no aluminum, steel or copper (9903.82.01)"
                   : "Section 232 metals exclusion — covered metal is 15% or less of the total weight of the article (9903.82.03)",
               basis: "full_value",
+              heading: w === 0 ? "9903.82.01" : "9903.82.03",
             });
           } else {
             // Standard + special tiers (CSMS #68855869 / U.S. Note 16).
@@ -309,6 +365,13 @@ export function suggestAdditionalDuties(
               source: best.source,
               note,
               basis,
+              heading:
+                headingFromText(note) ??
+                (best.tier === "std50"
+                  ? "9903.82.02"
+                  : best.tier === "floor10"
+                    ? "9903.82.07"
+                    : "9903.82.09"),
             });
             scopeHas232 = true;
           }
@@ -342,6 +405,7 @@ export function suggestAdditionalDuties(
         source: r.source,
         note: "Section 301 Forced Labor exclusion for Section 232-covered products (9903.05.90)",
         basis: r.basis,
+        heading: "9903.05.90",
       });
       continue;
     }
@@ -356,16 +420,24 @@ export function suggestAdditionalDuties(
         source: r.source,
         note: 'Section 301 "Forced Labor" Note 52(b) exclusion (9903.05.86)',
         basis: r.basis,
+        heading: "9903.05.86",
       });
       continue;
     }
+    const heading =
+      headingFromText(r.note, r.source) ??
+      (r.duty_type === "301-FL" ? FL_HEADING[org] : undefined);
     out.push({
       kind: "rate",
       duty_type: r.duty_type,
       rate: Number(r.rate),
       source: r.source,
-      note: r.note,
+      // Carry the code in the note too, so consumers that only render
+      // note text still show the Chapter 99 heading.
+      note:
+        heading && !r.note.includes(heading) ? `${r.note} (${heading})` : r.note,
       basis: r.basis,
+      heading,
     });
   }
 

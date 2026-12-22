@@ -43,6 +43,7 @@ type Suggestion = {
   rate?: number;
   source?: string;
   basis?: string;
+  heading?: string;
   note?: string;
   note_cn?: string;
   text?: string;
@@ -76,6 +77,7 @@ import {
 /* Pull a chapter-99 code out of a rule's note/source when our data has one
    (e.g. "…List 4A (9903.88.15)"). Never invent one. */
 function extract9903(s: Suggestion): string | null {
+  if (s.heading) return s.heading;
   const m = /9903\.\d{2}\.\d{2,}/.exec(`${s.note ?? ""} ${s.source ?? ""}`);
   return m ? m[0] : null;
 }
