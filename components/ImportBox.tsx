@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import AdCvdRiskCard from "./AdCvdRiskCard";
@@ -50,6 +50,12 @@ export default function ImportBox({ locale, onPlan }: { locale: string; onPlan?:
   const [lastQuery, setLastQuery] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
   const chips = [0, 1, 2].map((i) => t(`chips.${i}`));
+
+  /* Prefill from HS Lookup CTA (?q=product + candidate HTS). */
+  useEffect(() => {
+    const q = (new URLSearchParams(window.location.search).get("q") ?? "").trim();
+    if (q) setText(q);
+  }, []);
 
   const submit = async (q: string, file?: File) => {
     const query = q.trim();

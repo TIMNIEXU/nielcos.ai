@@ -577,11 +577,11 @@ export const HS_PRODUCTS: HsProduct[] = [
   },
   {
     slug: "electric-toothbrush", nameEn: "Electric Toothbrush", nameZh: "电动牙刷", cat: "cosmetics",
-    headings: ["8509"], subheadings: ["8509.80", "8509.90"],
-    noteEn: "Electromechanical domestic appliances with self-contained motor, including electric toothbrushes, are classified in heading 8509. Replacement heads are parts of the appliance.",
-    noteZh: "带自有电机的家用电动器具（含电动牙刷）归入品目 8509。替换刷头是该器具的零件。",
-    factorsEn: ["complete brush or heads", "sonic or rotating", "with charger base"],
-    factorsZh: ["整机还是刷头", "声波还是旋转", "是否带充电座"],
+    headings: ["8509", "9603"], subheadings: ["8509.80", "9603.21"],
+    noteEn: "The complete electric toothbrush — electromechanical domestic appliance with self-contained motor — is classified in heading 8509 (8509.80). Replacement brush heads imported separately are not parts of the appliance under 8509.90: evaluate them as toothbrushes of heading 9603, subheading 9603.21.0000, which covers toothbrushes including brushes constituting parts of appliances (CBP HQ 966794).",
+    noteZh: "电动牙刷整机是带自有电机的家用电动器具，归入品目 8509（8509.80）。单独进口的替换刷头不是 8509.90 项下的器具零件：应按品目 9603 的牙刷评估，子目 9603.21.0000 涵盖牙刷及构成器具部件的刷子（CBP HQ 966794）。",
+    factorsEn: ["complete brush or replacement heads", "sonic or rotating", "with charger base"],
+    factorsZh: ["整机还是替换刷头", "声波还是旋转", "是否带充电座"],
   },
   {
     slug: "contact-lenses", nameEn: "Contact Lenses", nameZh: "隐形眼镜", cat: "cosmetics",
@@ -929,11 +929,11 @@ export const HS_PRODUCTS: HsProduct[] = [
   },
   {
     slug: "water-bottle", nameEn: "Water Bottle & Tumbler", nameZh: "水瓶与保温杯", cat: "misc",
-    headings: ["3924", "7323", "7615"], subheadings: ["3924.10", "7323.93", "7615.10"],
-    noteEn: "Reusable bottles are classified by material: plastic tableware in heading 3924, stainless steel in 7323, aluminum in 7615. Insulation does not change the material-based heading.",
-    noteZh: "可重复用水瓶按材质归类：塑料餐具归品目 3924，不锈钢归 7323，铝归 7615。保温功能不改变按材质定的品目。",
-    factorsEn: ["material", "insulated or not", "capacity"],
-    factorsZh: ["材质", "是否保温", "容量"],
+    headings: ["3924", "7323", "7615", "9617"], subheadings: ["3924.10", "7323.93", "7615.10", "9617.00"],
+    noteEn: "Plain (non-vacuum) reusable bottles are classified by material: plastic tableware in heading 3924, stainless steel in 7323, aluminum in 7615. Vacuum-insulated containers are different: a double-walled vessel with a vacuum between the walls is a vacuum flask/vessel of heading 9617 (9617.00.10 up to 1 liter), even in stainless steel — insulation structure, not material, decides (CBP N224817; HQ H303684 revoked earlier 7323 rulings for vacuum-insulated bottles). Foam- or gel-insulated bottles without a vacuum stay with their material heading.",
+    noteZh: "普通（非真空）可重复用水瓶按材质归类：塑料餐具归品目 3924，不锈钢归 7323，铝归 7615。真空保温容器不同：双层壁、夹层抽真空的容器是品目 9617 的真空瓶/真空容器（9617.00.10，1 升及以下），即使是不锈钢材质也一样——决定归类的是真空保温结构，不是材质（CBP N224817；HQ H303684 已撤销此前把真空保温瓶归 7323 的裁定）。无真空的泡沫/凝胶保温瓶仍按材质品目归类。",
+    factorsEn: ["vacuum-insulated or plain", "material", "capacity (1 liter line in 9617)"],
+    factorsZh: ["真空保温还是普通", "材质", "容量（9617 的 1 升界线）"],
   },
   {
     slug: "kitchenware", nameEn: "Kitchenware & Cookware", nameZh: "厨具与炊具", cat: "misc",

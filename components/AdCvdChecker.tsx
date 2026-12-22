@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ORIGIN_OPTIONS } from "@/lib/countries";
 
@@ -104,6 +104,16 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
   const [working, setWorking] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
   const [err, setErr] = useState(false);
+
+  /* Prefill from HS Lookup CTA (?product=&hts=) — read client-side to
+     avoid a Suspense boundary on the static page. */
+  useEffect(() => {
+    const sp = new URLSearchParams(window.location.search);
+    const p = (sp.get("product") ?? "").trim();
+    const h = (sp.get("hts") ?? "").trim();
+    if (p) setProduct(p);
+    if (h) setHts(h);
+  }, []);
 
   const submit = async () => {
     if (!product.trim() || working) return;

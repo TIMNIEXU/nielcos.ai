@@ -88,13 +88,13 @@ export default async function HsProductPage({
       <div className="mt-10 rounded-3xl bg-[#0c1a33] p-8 text-center text-white">
         <h2 className="text-2xl font-bold">{t("ctaTitle")}</h2>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <Link href={`/${locale}/ad-cvd-checker`} className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0c1a33] hover:opacity-90">
+          <Link href={`/${locale}/ad-cvd-checker?product=${encodeURIComponent(p.nameEn)}&hts=${encodeURIComponent(p.subheadings[0] ?? p.headings[0] ?? "")}`} className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0c1a33] hover:opacity-90">
             {t("ctaAdcvd")} →
           </Link>
-          <Link href={`/${locale}/landed-cost`} className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0c1a33] hover:opacity-90">
+          <Link href={`/${locale}/landed-cost?q=${encodeURIComponent(p.subheadings[0] ?? p.headings[0] ?? "")}&product=${encodeURIComponent(p.nameEn)}`} className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0c1a33] hover:opacity-90">
             {t("ctaDuty")} →
           </Link>
-          <Link href={`/${locale}/import`} className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0c1a33] hover:opacity-90">
+          <Link href={`/${locale}/import?q=${encodeURIComponent(`${p.nameEn} (HTS ${p.subheadings[0] ?? p.headings[0] ?? ""})`)}`} className="rounded-full bg-white px-6 py-3 text-sm font-bold text-[#0c1a33] hover:opacity-90">
             {t("ctaImport")} →
           </Link>
         </div>
