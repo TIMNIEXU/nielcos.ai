@@ -23,6 +23,7 @@ export default async function ProductsPage({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("products");
   const ta = await getTranslations("app");
+  const tf = await getTranslations("fxest");
 
   if (
     !process.env.NEXT_PUBLIC_SUPABASE_URL ||
@@ -41,6 +42,9 @@ export default async function ProductsPage({ params }: Props) {
 
   const dict: Record<string, string> = {};
   for (const k of KEYS) dict[k] = t(k);
+  // HTS autocomplete dropdown labels live in the fxest namespace (shared
+  // with DutyEstimator / HS Lookup / AD-CVD Checker).
+  for (const k of ["acNote10", "acNote8", "acMore", "acCh99"]) dict[k] = tf(k);
   const adict: Record<string, string> = {};
   for (const k of APP_KEYS) adict[k] = ta(k);
 

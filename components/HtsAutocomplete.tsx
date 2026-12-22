@@ -3,7 +3,8 @@
 import { useCallback, useRef, useState } from "react";
 
 /* Shared Flexport-style HTS autocomplete (DutyEstimator, HS Lookup,
-   AD/CVD Checker): typing 4–9 digits (dots optional) opens a dropdown
+   AD/CVD Checker, workbench Products form): typing 4–9 digits (dots
+   optional) opens a dropdown
    of matching 10-digit statistical codes with full hierarchical
    descriptions from /api/public/hts-autocomplete. Product-name typing
    never triggers it. Chapter 99 prefixes return no selectable rows —

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { preferDbZh, isZhLocale } from "@/lib/locale";
+import { HtsAcDropdown, useHtsAutocomplete } from "@/components/HtsAutocomplete";
 
 type Duty = {
   kind: string;
@@ -286,6 +287,11 @@ function ProductForm({ t, locale, product, onClose, onSaved }: {
     } catch { setPreview(null); }
   };
 
+  /* 10-digit HTS autocomplete on the code field (same shared dropdown as
+     the public tools); selecting fills the code and runs the same
+     MFN/PGA preview as picking a search candidate. */
+  const ac = useHtsAutocomplete((item) => pickHts(item.hts_no));
+
   const toggleManual = (a: string) =>
     setManual((m) => (m.includes(a) ? m.filter((x) => x !== a) : [...m, a]));
 
@@ -320,8 +326,32 @@ function ProductForm({ t, locale, product, onClose, onSaved }: {
           <div><label className={label}>{t("fNameEn")}</label><input className={input} value={nameEn} onChange={(e) => setNameEn(e.target.value)} /></div>
           <div className="md:col-span-2">
             <label className={label}>{t("fHts")}</label>
-            <div className="flex gap-2">
-              <input className={input} value={hts} onChange={(e) => setHts(e.target.value)} placeholder="9506.91.00" />
+            <div
+              className="relative"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) ac.close();
+              }}
+            >
+              <input
+                className={input}
+                value={hts}
+                onChange={(e) => {
+                  setHts(e.target.value);
+                  setPreview(null);
+                  ac.onValueChange(e.target.value);
+                }}
+                onKeyDown={(e) => ac.onKeyDown(e)}
+                placeholder="9506.91.00"
+                role="combobox"
+                aria-expanded={ac.open}
+                aria-controls="product-hts-autocomplete"
+                autoComplete="off"
+              />
+              <HtsAcDropdown
+                ac={ac}
+                id="product-hts-autocomplete"
+                labels={{ note10: t("acNote10"), note8: t("acNote8"), more: t("acMore"), ch99: t("acCh99") }}
+              />
             </div>
             <div className="mt-2 flex gap-2">
               <input
