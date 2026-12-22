@@ -4,6 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { isZhLocale } from "@/lib/locale";
 import FunnelCtas from "./FunnelCtas";
+import { HtsAcDropdown, useHtsAutocomplete, type HtsAcItem } from "./HtsAutocomplete";
 import { parseSpecificRate, unitLabel, type SpecificRate } from "@/lib/specificDuty";
 
 /* Flexport-style US import duty simulator (public, no login).
@@ -57,10 +58,6 @@ type Candidate = {
   rate_text: string | null;
   score: number;
 };
-
-/* HTS autocomplete row: 10-digit statistical code (or 8-digit schedule
-   line before customs_v35 is seeded) + full description path. */
-type AcItem = { hts_no: string; description: string; unit?: string };
 
 type DutyLine = {
   code: string;
@@ -135,21 +132,13 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
   const [importMsg, setImportMsg] = useState("");
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
-  /* Flexport-style HTS autocomplete: typing 4–9 digits opens a dropdown
-     of matching 10-digit codes; selecting one fills it and looks up. */
-  const [acItems, setAcItems] = useState<AcItem[]>([]);
-  const [acSource, setAcSource] = useState("");
-  const [acOpen, setAcOpen] = useState(false);
-  const [acIndex, setAcIndex] = useState(-1);
-  const acTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const acSeq = useRef(0);
-  const closeAc = () => {
-    if (acTimer.current) clearTimeout(acTimer.current);
-    acSeq.current++;
-    setAcOpen(false);
-    setAcItems([]);
-    setAcIndex(-1);
-  };
+  /* Flexport-style HTS autocomplete (shared hook): typing 4–9 digits
+     opens a dropdown of matching 10-digit codes; selecting one fills
+     it and looks up. onSelectRef avoids ordering issues with the
+     lookup helpers defined below. */
+  const acSelectRef = useRef<(item: HtsAcItem) => void>(() => {});
+  const ac = useHtsAutocomplete((item) => acSelectRef.current(item));
+  const closeAc = ac.close;
 
   const zh = isZhLocale(locale);
   const searchParams = useSearchParams();
@@ -409,62 +398,21 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
   };
 
   /* Digits-only autocomplete (product names keep submit search).
-     Debounced 200ms; stale responses dropped via sequence counter. */
-  const onQueryChange = (v: string) => {
-    setQuery(v);
-    if (resultValid || hts) { clearResult(); setLookupMsg(""); }
-    const digits = v.replace(/[^0-9]/g, "");
-    if (!/^[\d.\s]+$/.test(v.trim()) || digits.length < 4 || digits.length >= 10) {
-      closeAc();
-      return;
-    }
-    if (acTimer.current) clearTimeout(acTimer.current);
-    const seq = ++acSeq.current;
-    acTimer.current = setTimeout(async () => {
-      try {
-        const res = await fetch(`/api/public/hts-autocomplete?prefix=${digits}`);
-        const data = await res.json();
-        if (seq !== acSeq.current) return;
-        const items: AcItem[] = data.results ?? [];
-        setAcItems(items);
-        setAcSource(data.source ?? "");
-        setAcIndex(-1);
-        setAcOpen(items.length > 0);
-      } catch {
-        if (seq === acSeq.current) closeAc();
-      }
-    }, 200);
-  };
-
-  const selectAc = (item: AcItem) => {
-    closeAc();
+     Selecting a code fills it and runs the duty lookup. */
+  acSelectRef.current = (item: HtsAcItem) => {
     setQuery(item.hts_no);
     setCandidates([]);
     void lookupDirect(item.hts_no.replace(/[^0-9]/g, ""));
   };
 
+  const onQueryChange = (v: string) => {
+    setQuery(v);
+    if (resultValid || hts) { clearResult(); setLookupMsg(""); }
+    ac.onValueChange(v);
+  };
+
   const onQueryKeyDown = (e: React.KeyboardEvent) => {
-    if (acOpen && acItems.length > 0) {
-      if (e.key === "ArrowDown") {
-        e.preventDefault();
-        setAcIndex((i) => Math.min(i + 1, acItems.length - 1));
-        return;
-      }
-      if (e.key === "ArrowUp") {
-        e.preventDefault();
-        setAcIndex((i) => Math.max(i - 1, -1));
-        return;
-      }
-      if (e.key === "Escape") {
-        closeAc();
-        return;
-      }
-      if (e.key === "Enter" && acIndex >= 0) {
-        e.preventDefault();
-        selectAc(acItems[acIndex]);
-        return;
-      }
-    }
+    if (ac.onKeyDown(e)) return;
     if (e.key === "Enter") doLookup();
   };
 
@@ -611,7 +559,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
                 onKeyDown={onQueryKeyDown}
                 placeholder={t.searchPh}
                 role="combobox"
-                aria-expanded={acOpen}
+                aria-expanded={ac.open}
                 aria-controls="hts-autocomplete"
                 autoComplete="off"
                 className={`${inputCls} pl-10 pr-10`}
@@ -625,33 +573,11 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
                   ✕
                 </button>
               )}
-              {acOpen && acItems.length > 0 && (
-                <div
-                  id="hts-autocomplete"
-                  role="listbox"
-                  className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-line bg-white shadow-lg"
-                >
-                  <p className="border-b border-line px-4 py-2 text-[11.5px] font-semibold text-faint">
-                    {acSource === "statistical" ? t.acNote10 : t.acNote8}
-                  </p>
-                  {acItems.map((item, i) => (
-                    <button
-                      key={item.hts_no}
-                      role="option"
-                      aria-selected={i === acIndex}
-                      onMouseDown={(e) => e.preventDefault()}
-                      onMouseEnter={() => setAcIndex(i)}
-                      onClick={() => selectAc(item)}
-                      className={`block w-full border-b border-line/60 px-4 py-2.5 text-left text-[13px] leading-snug last:border-b-0 ${
-                        i === acIndex ? "bg-brand-tint/70" : "bg-white"
-                      }`}
-                    >
-                      <span className="font-mono font-bold text-brand">{item.hts_no}</span>
-                      <span className="text-ink-soft">: {item.description}</span>
-                    </button>
-                  ))}
-                </div>
-              )}
+              <HtsAcDropdown
+                ac={ac}
+                id="hts-autocomplete"
+                labels={{ note10: t.acNote10, note8: t.acNote8, more: t.acMore, ch99: t.acCh99 }}
+              />
             </div>
             <button
               onClick={doLookup}

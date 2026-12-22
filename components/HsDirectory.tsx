@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { HS_CATEGORIES, HS_PRODUCTS } from "@/lib/hsProducts";
+import { HtsAcDropdown, useHtsAutocomplete } from "./HtsAutocomplete";
 
 type Labels = Record<string, string>;
 
@@ -66,6 +67,9 @@ export default function HsDirectory({ t, locale }: { t: Labels; locale: string }
   const [codeLoading, setCodeLoading] = useState(false);
   const zh = locale.startsWith("zh");
   const l = zh ? L.zh : L.en;
+  /* HTS autocomplete: selecting a 10-digit code fills the search box,
+     which triggers the official-schedule lookup below. */
+  const ac = useHtsAutocomplete((item) => setQ(item.hts_no));
 
   const digits = q.replace(/[^0-9]/g, "");
   const isCodeQuery = /^[\d.\s]+$/.test(q.trim()) && digits.length >= 2;
@@ -120,12 +124,30 @@ export default function HsDirectory({ t, locale }: { t: Labels; locale: string }
 
   return (
     <div>
-      <div className="mx-auto max-w-xl">
+      <div
+        className="relative mx-auto max-w-xl"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node)) ac.close();
+        }}
+      >
         <input
           value={q}
-          onChange={(e) => setQ(e.target.value)}
+          onChange={(e) => {
+            setQ(e.target.value);
+            ac.onValueChange(e.target.value);
+          }}
+          onKeyDown={(e) => ac.onKeyDown(e)}
           placeholder={t.searchPh}
+          role="combobox"
+          aria-expanded={ac.open}
+          aria-controls="hs-hts-autocomplete"
+          autoComplete="off"
           className="h-12 w-full rounded-full border border-line bg-white px-5 text-[15px] text-ink shadow-sm focus:border-brand focus:outline-none"
+        />
+        <HtsAcDropdown
+          ac={ac}
+          id="hs-hts-autocomplete"
+          labels={{ note10: t.acNote10, note8: t.acNote8, more: t.acMore, ch99: t.acCh99 }}
         />
       </div>
 

@@ -39,6 +39,8 @@ export default async function AdCvdCheckerPage({
 
   const labels: Record<string, string> = {};
   for (const k of KEYS) labels[k] = t(k);
+  const tf = await getTranslations({ locale, namespace: "fxest" });
+  for (const k of ["acNote10", "acNote8", "acMore", "acCh99"]) labels[k] = tf(k);
 
   return (
     <>

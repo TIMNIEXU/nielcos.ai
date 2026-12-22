@@ -83,6 +83,8 @@ export const FXEST_LABEL_KEYS = [
   "clearSearch",
   "acNote10",
   "acNote8",
+  "acMore",
+  "acCh99",
   "lookup",
   "lookingUp",
   "needInput",

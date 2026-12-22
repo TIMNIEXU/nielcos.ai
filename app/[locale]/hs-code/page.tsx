@@ -27,7 +27,12 @@ export default async function HsCodePage({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "hscode" });
+  const tf = await getTranslations({ locale, namespace: "fxest" });
   const labels = {
+    acNote10: tf("acNote10"),
+    acNote8: tf("acNote8"),
+    acMore: tf("acMore"),
+    acCh99: tf("acCh99"),
     searchPh: t("searchPh"),
     products: t("products"),
     heading: t("heading"),

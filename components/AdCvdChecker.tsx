@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ORIGIN_OPTIONS } from "@/lib/countries";
+import { HtsAcDropdown, useHtsAutocomplete } from "./HtsAutocomplete";
 
 type Evidence = {
   case_number: string;
@@ -127,6 +128,10 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
     setErr(false);
   };
 
+  /* HTS autocomplete: selecting a code fills the field (and clears any
+     stale result via edit) but never auto-submits the check. */
+  const ac = useHtsAutocomplete((item) => edit(setHts)(item.hts_no));
+
   const submit = async () => {
     if (!product.trim() || working) return;
     setWorking(true);
@@ -185,12 +190,32 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
           </div>
           <div>
             <label className="block text-[13px] font-bold text-ink">{t.fHts}</label>
-            <input
-              value={hts}
-              onChange={(e) => edit(setHts)(e.target.value)}
-              placeholder={t.fHtsPh}
-              className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-brand focus:outline-none"
-            />
+            <div
+              className="relative"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) ac.close();
+              }}
+            >
+              <input
+                value={hts}
+                onChange={(e) => {
+                  edit(setHts)(e.target.value);
+                  ac.onValueChange(e.target.value);
+                }}
+                onKeyDown={(e) => ac.onKeyDown(e)}
+                placeholder={t.fHtsPh}
+                role="combobox"
+                aria-expanded={ac.open}
+                aria-controls="checker-hts-autocomplete"
+                autoComplete="off"
+                className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-brand focus:outline-none"
+              />
+              <HtsAcDropdown
+                ac={ac}
+                id="checker-hts-autocomplete"
+                labels={{ note10: t.acNote10, note8: t.acNote8, more: t.acMore, ch99: t.acCh99 }}
+              />
+            </div>
           </div>
           <div>
             <label className="block text-[13px] font-bold text-ink">{t.fMfr}</label>
