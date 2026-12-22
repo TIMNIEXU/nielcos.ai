@@ -23,16 +23,24 @@ export function t49Configured(): boolean {
 async function t49Fetch(path: string, init?: RequestInit): Promise<any> {
   const key = process.env.TERMINAL49_API_KEY;
   if (!key) throw new T49Error("not_configured", 503);
-  const res = await fetch(`${BASE}${path}`, {
-    ...init,
-    headers: {
-      Authorization: `Token ${key}`,
-      Accept: "application/vnd.api+json",
-      "Content-Type": "application/vnd.api+json",
-      ...(init?.headers ?? {}),
-    },
-    signal: AbortSignal.timeout(20000),
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      ...init,
+      headers: {
+        Authorization: `Token ${key}`,
+        Accept: "application/vnd.api+json",
+        "Content-Type": "application/vnd.api+json",
+        ...(init?.headers ?? {}),
+      },
+      signal: AbortSignal.timeout(20000),
+    });
+  } catch (e) {
+    if ((e as Error)?.name === "TimeoutError" || (e as Error)?.name === "AbortError") {
+      throw new T49Error("timeout", 504, "Terminal49 request timed out");
+    }
+    throw new T49Error("upstream_error", 502, (e as Error)?.message ?? "network error");
+  }
   const text = await res.text();
   let json: any = null;
   try {
@@ -90,6 +98,21 @@ export type TrackEvent = {
   event: string;
   timestamp: string | null;
   location: string | null;
+  /** true when the provider marks the event estimated (not yet actual) */
+  estimated?: boolean;
+};
+
+export type ReadinessState = "clear" | "blocked" | "unknown";
+export type PickupReadiness = {
+  customs_release: ReadinessState;
+  carrier_release: ReadinessState;
+  terminal_available: ReadinessState;
+  holds_fees: ReadinessState;
+  /** No public data source: always unknown on the public page */
+  pickup_authorization: ReadinessState;
+  appointment: ReadinessState;
+  /** clear ONLY when every condition above is verified clear */
+  ready_for_pickup: ReadinessState;
 };
 
 export type NormalizedContainer = {
@@ -105,7 +128,10 @@ export type NormalizedContainer = {
   other_holds: Hold[];
   pickup_ready: boolean | null;
   picked_up: boolean;
+  readiness: PickupReadiness;
   last_free_day: string | null;
+  demurrage_lfd: string | null;
+  detention_lfd: string | null;
   fees: Fee[];
   events: TrackEvent[];
 };
@@ -242,6 +268,9 @@ export function normalizeContainer(
       event: pick(e?.attributes, ["event", "event_type", "type", "name"]) ?? "event",
       timestamp: pick(e?.attributes, ["timestamp", "event_at", "occurred_at", "created_at"]),
       location: pick(e?.attributes, ["location", "location_name", "port_name"]),
+      estimated: /estimated/i.test(
+        pick(e?.attributes, ["event", "event_type", "type", "name"]) ?? ""
+      ),
     }))
     .sort((x, y) => String(x.timestamp ?? "").localeCompare(String(y.timestamp ?? "")));
 
@@ -254,6 +283,40 @@ export function normalizeContainer(
   // Already left the terminal: a gate-out or empty-return event means the
   // pickup question is settled — the banner must not say "not ready".
   const picked_up = events.some((e) => /gate_out|empty_in|empty.*return/i.test(e.event));
+
+  const toReadiness = (st: ReleaseState): ReadinessState =>
+    st === "released" ? "clear" : st === "hold" ? "blocked" : "unknown";
+  const feesDue = fees.some((f) => f.amount > 0);
+  const readiness: PickupReadiness = {
+    customs_release: toReadiness(derive(customs_holds)),
+    carrier_release: toReadiness(derive(carrier_holds)),
+    terminal_available:
+      available === true ? "clear" : available === false ? "blocked" : "unknown",
+    holds_fees:
+      holdsRaw.length > 0 || feesDue
+        ? "blocked"
+        : terminal_supported
+          ? "clear"
+          : "unknown",
+    // PIN / pickup authorization and terminal appointment state are not
+    // exposed by Terminal49 and must never be shown on the public page.
+    pickup_authorization: "unknown",
+    appointment: "unknown",
+    ready_for_pickup: "unknown",
+  };
+  const conditions = [
+    readiness.customs_release,
+    readiness.carrier_release,
+    readiness.terminal_available,
+    readiness.holds_fees,
+    readiness.pickup_authorization,
+    readiness.appointment,
+  ];
+  readiness.ready_for_pickup = conditions.every((c) => c === "clear")
+    ? "clear"
+    : conditions.some((c) => c === "blocked")
+      ? "blocked"
+      : "unknown";
 
   return {
     container_number: s(a.number) ?? "",
@@ -268,7 +331,15 @@ export function normalizeContainer(
     other_holds,
     pickup_ready,
     picked_up,
+    readiness,
     last_free_day: pick(a, ["pickup_lfd", "last_free_day", "pickup_last_free_day", "lfd"]),
+    demurrage_lfd: pick(a, ["demurrage_lfd", "demurrage_last_free_day", "carrier_demurrage_lfd"]),
+    detention_lfd: pick(a, [
+      "detention_lfd",
+      "detention_last_free_day",
+      "empty_return_lfd",
+      "empty_return_last_free_day",
+    ]),
     fees,
     events,
   };

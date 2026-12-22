@@ -2,13 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { validateContainerNumber, normalizeContainerNumber } from "@/lib/containerNumber";
 
 type L = Record<string, string>;
 
 type Hold = { name: string; status: string; description: string | null };
 type Fee = { type: string; amount: number; currency: string };
 type ReleaseState = "released" | "hold" | "unknown";
-type TrackEvent = { event: string; timestamp: string | null; location: string | null };
+type TrackEvent = { event: string; timestamp: string | null; location: string | null; estimated?: boolean };
+type ReadinessState = "clear" | "blocked" | "unknown";
+type Readiness = {
+  customs_release: ReadinessState; carrier_release: ReadinessState;
+  terminal_available: ReadinessState; holds_fees: ReadinessState;
+  pickup_authorization: ReadinessState; appointment: ReadinessState;
+  ready_for_pickup: ReadinessState;
+};
 
 type Cont = {
   container_number: string;
@@ -23,7 +31,10 @@ type Cont = {
   other_holds: Hold[];
   pickup_ready: boolean | null;
   picked_up: boolean;
+  readiness?: Readiness;
   last_free_day: string | null;
+  demurrage_lfd?: string | null;
+  detention_lfd?: string | null;
   fees: Fee[];
   events: TrackEvent[];
 };
@@ -48,6 +59,9 @@ type ApiResult =
 
 const ERR_KEY: Record<string, string> = {
   invalid_number: "errInvalid",
+  invalid_check_digit: "errCheckDigit",
+  timeout: "errTimeout",
+  slots_full: "errSlots",
   not_found: "errNotFound",
   not_configured: "errNotConfigured",
   api_restricted: "errRestricted",
@@ -119,19 +133,15 @@ function HoldList({ holds, t }: { holds: Hold[]; t: L }) {
   );
 }
 
-function ContainerCard({ c, t, locale }: { c: Cont; t: L; locale: string }) {
-  const lfdDate = c.last_free_day ? new Date(c.last_free_day) : null;
-  const lfdDays =
-    lfdDate && !Number.isNaN(lfdDate.getTime())
-      ? Math.ceil((lfdDate.getTime() - Date.now()) / 86_400_000)
-      : null;
-  const readyCls = c.picked_up
+function ContainerCard({ c, t, locale, fetchedAt }: { c: Cont; t: L; locale: string; fetchedAt: string }) {
+  const rd = c.readiness;
+  const readyVerified = rd ? rd.ready_for_pickup === "clear" : c.pickup_ready === true;
+  const readyBlocked = rd ? rd.ready_for_pickup === "blocked" : c.pickup_ready === false;
+  const readyCls = c.picked_up || readyVerified
     ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-    : c.pickup_ready === true
-      ? "border-emerald-200 bg-emerald-50 text-emerald-800"
-      : c.pickup_ready === false
-        ? "border-amber-200 bg-amber-50 text-amber-800"
-        : "border-line bg-canvas/60 text-ink-soft";
+    : readyBlocked
+      ? "border-amber-200 bg-amber-50 text-amber-800"
+      : "border-line bg-canvas/60 text-ink-soft";
   return (
     <div className="dash-card mt-5 p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -143,9 +153,9 @@ function ContainerCard({ c, t, locale }: { c: Cont; t: L; locale: string }) {
 
       <div className={`mt-4 rounded-2xl border px-4 py-3 text-[14.5px] font-bold ${readyCls}`}>
         {c.picked_up && <>{t.pickupDone}</>}
-        {!c.picked_up && c.pickup_ready === true && <>{t.pickupReady}</>}
-        {!c.picked_up && c.pickup_ready === false && <>{t.pickupNotReady}</>}
-        {!c.picked_up && c.pickup_ready === null && <>{t.pickupUnknown}</>}
+        {!c.picked_up && readyVerified && <>{t.pickupReady}</>}
+        {!c.picked_up && readyBlocked && <>{t.pickupNotReady}</>}
+        {!c.picked_up && !readyVerified && !readyBlocked && <>{t.readyNotVerified}</>}
       </div>
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -165,6 +175,35 @@ function ContainerCard({ c, t, locale }: { c: Cont; t: L; locale: string }) {
         </div>
       </div>
 
+      {rd && (
+        <div className="mt-4 rounded-2xl border border-line bg-white p-4">
+          <div className="text-[13px] font-bold text-ink">{t.readinessTitle}</div>
+          <ul className="mt-2 divide-y divide-line">
+            {(
+              [
+                [t.rdCustoms, rd.customs_release],
+                [t.rdCarrier, rd.carrier_release],
+                [t.rdTerminal, rd.terminal_available],
+                [t.rdHoldsFees, rd.holds_fees],
+                [t.rdAuthorization, rd.pickup_authorization],
+                [t.rdAppointment, rd.appointment],
+                [t.rdReady, rd.ready_for_pickup],
+              ] as [string, ReadinessState][]
+            ).map(([label, st]) => (
+              <li key={label} className="flex items-center justify-between py-1.5 text-[13px]">
+                <span className="text-ink-soft">{label}</span>
+                <span className={`font-bold ${st === "clear" ? "text-emerald-600" : st === "blocked" ? "text-red-600" : "text-faint"}`}>
+                  {st === "clear" ? t.stClear : st === "blocked" ? t.stBlocked : t.unknownWord}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <p className="mt-2 text-[12px] text-faint">
+            {t.sourceLabel}: Terminal49 · {t.fetchedLabel} {fmtDate(fetchedAt, locale)}
+          </p>
+        </div>
+      )}
+
       {c.other_holds.length > 0 && (
         <div className="mt-4 rounded-2xl border border-line bg-white p-4">
           <div className="text-[13px] font-bold text-ink">{t.holdsOther}</div>
@@ -175,15 +214,28 @@ function ContainerCard({ c, t, locale }: { c: Cont; t: L; locale: string }) {
       {!c.terminal_supported && <p className="mt-3 text-[12.5px] leading-relaxed text-amber-700">{t.termNoData}</p>}
 
       <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-ink-soft">
-        <span>
-          <span className="font-bold text-ink">{t.lfd}: </span>
-          {c.last_free_day ? fmtDate(c.last_free_day, locale) : t.lfdNone}
-          {lfdDays !== null && c.last_free_day && (
-            <span className={`ml-1.5 font-bold ${lfdDays < 0 ? "text-red-600" : lfdDays <= 2 ? "text-amber-600" : "text-emerald-600"}`}>
-              ({lfdDays < 0 ? t.lfdPassed : lfdDays === 0 ? t.lfdToday : `${lfdDays} ${t.daysWord}`})
+        {(
+          [
+            [t.lfdPickup, c.last_free_day],
+            [t.lfdDemurrage, c.demurrage_lfd ?? null],
+            [t.lfdDetention, c.detention_lfd ?? null],
+          ] as [string, string | null][]
+        ).map(([label, val]) => {
+          const d = val ? new Date(val) : null;
+          const days = d && !Number.isNaN(d.getTime()) ? Math.ceil((d.getTime() - Date.now()) / 86_400_000) : null;
+          return (
+            <span key={label}>
+              <span className="font-bold text-ink">{label}: </span>
+              {val ? fmtDate(val, locale) : t.unknownWord}
+              {days !== null && val && (
+                <span className={`ml-1.5 font-bold ${days < 0 ? "text-red-600" : days <= 2 ? "text-amber-600" : "text-emerald-600"}`}>
+                  ({days < 0 ? t.lfdPassed : days === 0 ? t.lfdToday : `${days} ${t.daysWord}`})
+                </span>
+              )}
             </span>
-          )}
-        </span>
+          );
+        })}
+        {c.fees.length === 0 && !c.terminal_supported && <span>{t.feesUnknown}</span>}
         {c.fees.length > 0 && (
           <span>
             <span className="font-bold text-ink">{t.feesTitle}: </span>
@@ -202,6 +254,7 @@ function ContainerCard({ c, t, locale }: { c: Cont; t: L; locale: string }) {
                 <span className="font-semibold text-ink">{eventLabel(e.event, t)}</span>
                 <span className="text-faint">
                   {fmtDate(e.timestamp, locale)}
+                  {` · ${e.estimated ? t.estimatedWord : t.actualWord}`}
                   {e.location ? ` · ${e.location}` : ""}
                 </span>
               </li>
@@ -269,8 +322,18 @@ export default function ContainerTracker({ t, locale }: { t: L; locale: string }
 
   const submit = (ev: React.FormEvent) => {
     ev.preventDefault();
-    const num = number.trim().toUpperCase();
+    let num = number.trim().toUpperCase().replace(/[\s-]/g, "");
     if (!num || busy) return;
+    if (type === "container") {
+      const v = validateContainerNumber(num);
+      if (!v.ok) {
+        setResult(null);
+        setError(v.reason === "check_digit" ? t.errCheckDigit : t.errInvalid);
+        return;
+      }
+      num = v.number;
+      setNumber(num);
+    }
     polls.current = 0;
     setError(null);
     setResult(null);
@@ -309,7 +372,7 @@ export default function ContainerTracker({ t, locale }: { t: L; locale: string }
         <div className="mt-4 flex flex-col gap-3 sm:flex-row">
           <input
             value={number}
-            onChange={(e) => setNumber(e.target.value)}
+            onChange={(e) => setNumber(normalizeContainerNumber(e.target.value))}
             placeholder={t.fNumberPh}
             className="w-full flex-1 rounded-xl border border-line bg-white px-4 py-3 font-mono text-[15px] uppercase text-ink placeholder:normal-case placeholder:text-faint focus:border-brand focus:outline-none"
           />
@@ -321,6 +384,7 @@ export default function ContainerTracker({ t, locale }: { t: L; locale: string }
             {busy ? t.searching : t.submit}
           </button>
         </div>
+        <p className="mt-2 text-[12px] text-faint">{t.exampleOnly}</p>
         {processing && <p className="mt-3 text-[13px] font-semibold text-amber-700">{t.processingNote}</p>}
         {error && <p className="mt-3 text-center text-[13.5px] font-semibold text-red-600">{error}</p>}
       </form>
@@ -357,13 +421,13 @@ export default function ContainerTracker({ t, locale }: { t: L; locale: string }
           )}
           {ship.eta && !ship.arrived_at && (
             <span>
-              <span className="font-bold text-ink">{t.cardEta}: </span>
+              <span className="font-bold text-ink">{t.cardEta} ({t.estimatedWord}): </span>
               {fmtDate(ship.eta, locale)}
             </span>
           )}
           {ship.arrived_at && (
             <span>
-              <span className="font-bold text-ink">{t.cardArrived}: </span>
+              <span className="font-bold text-ink">{t.cardArrived} ({t.actualWord}): </span>
               {fmtDate(ship.arrived_at, locale)}
             </span>
           )}
@@ -373,7 +437,7 @@ export default function ContainerTracker({ t, locale }: { t: L; locale: string }
       {result &&
         result.ok &&
         result.status === "ready" &&
-        result.containers.map((c) => <ContainerCard key={c.container_number} c={c} t={t} locale={locale} />)}
+        result.containers.map((c) => <ContainerCard key={c.container_number} c={c} t={t} locale={locale} fetchedAt={result.fetched_at} />)}
 
       {result && result.ok && result.status === "ready" && (
         <div className="mt-5 rounded-2xl border border-line bg-white p-5 text-[12.5px] leading-relaxed text-ink-soft">

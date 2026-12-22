@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRate, clientIpHash } from "@/lib/rateLimit";
+import { validateContainerNumber } from "@/lib/containerNumber";
 import {
   lookupContainer,
   t49Configured,
@@ -22,7 +23,6 @@ function cleanNumber(raw: string): string {
 }
 
 function validNumber(type: TrackRequestType, n: string): boolean {
-  if (type === "container") return /^[A-Z]{4}\d{7}$/.test(n);
   return /^[A-Z0-9]{6,32}$/.test(n);
 }
 
@@ -34,8 +34,19 @@ export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams;
   const typeRaw = (q.get("type") ?? "container").trim();
   const type = (TYPES.has(typeRaw) ? typeRaw : "container") as TrackRequestType;
-  const number = cleanNumber(q.get("number") ?? "");
-  if (!validNumber(type, number)) {
+  let number = cleanNumber(q.get("number") ?? "");
+  if (type === "container") {
+    // ISO 6346 format + BIC check digit, before any upstream call:
+    // a bad check digit is a typo, not "shipment not found".
+    const v = validateContainerNumber(q.get("number") ?? "");
+    if (!v.ok) {
+      return NextResponse.json(
+        { ok: false, error: v.reason === "check_digit" ? "invalid_check_digit" : "invalid_number" },
+        { status: 400 }
+      );
+    }
+    number = v.number;
+  } else if (!validNumber(type, number)) {
     return NextResponse.json({ ok: false, error: "invalid_number" }, { status: 400 });
   }
   if (!t49Configured()) {

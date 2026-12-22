@@ -23,6 +23,12 @@ const KEYS = [
   "hold_customs", "hold_usda", "hold_vacis", "hold_freight", "hold_line", "hold_tmf", "hold_other",
   "fee_demurrage", "fee_extended_dwell_time", "fee_exam", "fee_total", "fee_other",
   "sourceNote", "sourceLabel", "updatedAt", "ctaWorkspace", "ctaQuote",
+  "errCheckDigit", "errTimeout", "errSlots", "exampleOnly",
+  "readinessTitle", "rdCustoms", "rdCarrier", "rdTerminal", "rdHoldsFees",
+  "rdAuthorization", "rdAppointment", "rdReady",
+  "stClear", "stBlocked", "stVerified", "unknownWord", "actualWord", "estimatedWord",
+  "fetchedLabel", "lfdPickup", "lfdDemurrage", "lfdDetention", "feesUnknown",
+  "readyNotVerified",
 ] as const;
 
 export default async function TrackPage({
