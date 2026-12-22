@@ -1992,7 +1992,7 @@
   "insurance": {
     "eyebrow": "Bảo hiểm hàng hóa · Vận chuyển đường biển và đường hàng không",
     "title": "Mỗi lô hàng đều cần được bảo hiểm.",
-    "sub": "NIEL COS cung cấp dịch vụ bảo hiểm hàng hóa cho các doanh nghiệp thương mại toàn cầu vận chuyển hàng hóa đến Hoa Kỳ — bao gồm vận chuyển đường biển, đường hàng không và từ kho đến kho. Dịch vụ được thực hiện thông qua một đại lý bảo hiểm được cấp phép. Báo giá miễn phí; không có khoản phí nào được tính trước khi hợp đồng bảo hiểm được cấp.",
+    "sub": "NIEL COS là nền tảng công nghệ; bảo hiểm hàng hóa đường biển, hàng không và kho-kho đến Hoa Kỳ do đại lý bảo hiểm được cấp phép Niel Insurance Agency LLC sắp xếp. Báo giá miễn phí; không thu phí trước khi cấp hợp đồng.",
     "covEyebrow": "Những dịch vụ chúng tôi cung cấp",
     "covTitle": "Chính sách bảo hiểm phù hợp với phương thức vận chuyển của bạn",
     "coverages": [
@@ -2002,11 +2002,11 @@
       },
       {
         "t": "Từ kho này sang kho khác",
-        "d": "Bảo hiểm liên tục từ kho xuất phát đến kho đích, bao gồm cả giai đoạn lưu kho trong quá trình vận chuyển."
+        "d": "Có thể bảo hiểm từ kho xuất phát đến kho đích (gồm lưu kho trung chuyển), tùy điều khoản hợp đồng, mức khấu trừ, loại trừ và phê duyệt thẩm định. Thời gian lưu kho không tự động được bảo hiểm toàn bộ."
       },
       {
         "t": "Hàng hóa có điều kiện",
-        "d": "Giải quyết những trường hợp trách nhiệm của hãng vận chuyển không đủ. Được thiết kế dành cho các công ty giao nhận và khách hàng của họ."
+        "d": "Có thể bổ sung một phần khi trách nhiệm của hãng vận chuyển không đủ, tùy điều khoản, khấu trừ, loại trừ và thẩm định — không bảo đảm bồi thường toàn bộ chênh lệch."
       },
       {
         "t": "Năng suất xử lý hàng tồn kho",
@@ -2043,7 +2043,7 @@
     "credTitle": "Được thực hiện thông qua một đại lý bảo hiểm được cấp phép",
     "credBody": "Niel Insurance Agency LLC · Illinois License #3004050191 · New Jersey License #262024174779",
     "credContact": "732-338-8098 · info@nielinsurance.com · Serving Illinois / New Jersey",
-    "disclaimer": "Hợp đồng bảo hiểm được thực hiện thông qua một đại lý được cấp phép. Phạm vi bảo hiểm và các điều khoản cuối cùng tuân theo nội dung của hợp đồng bảo hiểm đã được cấp.",
+    "disclaimer": "NIEL COS là nền tảng công nghệ. Bảo hiểm do đại lý được cấp phép Niel Insurance Agency LLC (IL #3004050191 · NJ #262024174779) sắp xếp; công ty bảo hiểm/nhà nhận bảo hiểm chịu rủi ro. Điều kiện cuối cùng theo hợp đồng đã cấp (gồm khấu trừ, loại trừ), tùy thẩm định và phạm vi được phép tại bang của bạn.",
     "ctaTitle": "Bạn định gửi hàng sang Mỹ? Hãy mua bảo hiểm trước đã.",
     "ctaSub": "Hãy cho chúng tôi biết giá trị hàng hóa và lộ trình — một đại lý được cấp phép sẽ lo liệu phần còn lại.",
     "ctaB1": "Yêu cầu báo giá",
@@ -2052,16 +2052,19 @@
     "heroBondCta": "Customs Bond",
     "bondEyebrow": "Bảo lãnh hải quan",
     "bondTitle": "Nhập khẩu vào Mỹ? Hãy bắt đầu với customs bond.",
-    "bondBody": "Hải quan Mỹ yêu cầu mọi nhà nhập khẩu phải có customs bond — bảo lãnh cho thuế nhập khẩu, thuế và phí. Không có bond, hàng hóa không thể thông quan. Continuous bond áp dụng cho mọi lô hàng trong một năm; single-transaction bond chỉ cho một lô hàng.",
+    "bondBody": "Yêu cầu customs bond phụ thuộc loại tờ khai, mặt hàng và quy định CBP áp dụng. Customs bond là bảo lãnh với chính phủ Hoa Kỳ rằng thuế/phí sẽ được nộp — không phải bảo hiểm hàng hóa và không bồi thường thiệt hại hàng cho nhà nhập khẩu.",
     "bondPoints": [
-      "Hải quan Mỹ (CBP) bắt buộc cho mọi lô hàng nhập khẩu thương mại",
+      "Yêu cầu bond phụ thuộc loại tờ khai, mặt hàng và quy định CBP",
       "Continuous bond: một bond, cả năm nhập khẩu",
       "Single-transaction bond: một lô hàng, một bond"
     ],
     "bondCta": "Đăng ký bond ngay",
     "bondNote": "Đơn đăng ký trực tuyến an toàn qua DocuSign — do Niel Insurance Agency LLC, đại lý bảo hiểm được cấp phép (IL #3004050191) xử lý.",
     "bondWizardCta": "Làm bài đánh giá thông minh 60 giây",
-    "bondWizardSub": "Chưa chắc cần loại bond nào? Đánh giá trước rồi nộp đơn."
+    "bondWizardSub": "Chưa chắc cần loại bond nào? Đánh giá trước rồi nộp đơn.",
+    "entityNote": "NIEL COS là nền tảng công nghệ; Niel Insurance Agency LLC là đại lý được cấp phép sắp xếp bảo hiểm; công ty bảo hiểm chịu rủi ro.",
+    "verifyIl": "Kiểm tra giấy phép Illinois (Illinois DOI)",
+    "verifyNj": "Kiểm tra giấy phép New Jersey (NJDOBI)"
   },
   "insuranceApp": {
     "title": "Bảo hiểm",
@@ -2173,7 +2176,7 @@
     "recStb": "Gợi ý: Single Transaction Bond (bond theo chuyến)",
     "recStbD": "Một bond cho một chuyến hàng — linh hoạt khi mỗi năm chỉ nhập vài lần.",
     "recNone": "Có thể bạn chưa cần bond",
-    "recNoneD": "Hàng nhập thương mại trị giá $2,500 trở xuống thường không cần bond (trừ một số mặt hàng chịu kiểm soát).",
+    "recNoneD": "Yêu cầu bond phụ thuộc loại tờ khai, mặt hàng và quy định CBP. Hàng dưới ngưỡng tờ khai không chính thức thường không cần, nhưng tờ khai chính thức và một số hàng chịu kiểm soát có thể cần ở mọi giá trị.",
     "whyTitle": "Vì sao gợi ý như vậy",
     "whyCont1": "Với từ 4 tờ khai mỗi năm, một bond năm thường rẻ hơn mua theo từng chuyến.",
     "whyCont2": "Số tiền bond ước tính đã đạt mức tối thiểu $50,000 của CBP.",
@@ -2204,13 +2207,37 @@
     "faq1q": "Continuous và bond theo chuyến khác nhau thế nào?",
     "faq1a": "Continuous dùng 12 tháng cho mọi tờ khai tại mọi cảng; bond theo chuyến chỉ cho một chuyến hàng. Nhập từ 4 lần mỗi năm thì continuous thường rẻ hơn.",
     "faq2q": "Ai cần customs bond?",
-    "faq2a": "Hàng nhập thương mại trên $2,500 thường cần bond; một số mặt hàng chịu kiểm soát cần bond ở mọi giá trị.",
+    "faq2a": "Yêu cầu bond phụ thuộc loại tờ khai, mặt hàng và quy định CBP. Hầu hết tờ khai chính thức đều cần, và một số tờ khai không chính thức cũng cần.",
     "faq3q": "Số tiền bond được xác định thế nào?",
     "faq3a": "Quy định CBP: 10% thuế / phí đã nộp trong 12 tháng qua, tối thiểu $50,000. Trên $50,000 cần báo cáo tài chính để thẩm định.",
     "faq4q": "Nộp đơn có mất phí không?",
     "faq4a": "Không — nộp đơn miễn phí, kể cả khi thẩm định không đạt. Phí bảo hiểm thu theo năm, có giá ưu đãi năm đầu.",
     "attnTitle": "Lưu ý quan trọng",
-    "contPriceNote": "Phí bảo hiểm năm được báo sau thẩm định — gửi đánh giá để chúng tôi báo giá chính xác. Nộp đơn miễn phí."
+    "contPriceNote": "Phí bảo hiểm năm được báo sau thẩm định — gửi đánh giá để chúng tôi báo giá chính xác. Nộp đơn miễn phí.",
+    "bondNotInsurance": "Customs bond là bảo lãnh với chính phủ Hoa Kỳ về việc nộp thuế/phí. Đây không phải bảo hiểm hàng hóa và không bồi thường thiệt hại cho nhà nhập khẩu.",
+    "entityNote": "NIEL COS là nền tảng công nghệ. Bond do đại lý được cấp phép Niel Insurance Agency LLC (IL #3004050191 · NJ #262024174779) sắp xếp; công ty bảo lãnh chịu rủi ro.",
+    "verifyIl": "Kiểm tra giấy phép Illinois (Illinois DOI)",
+    "verifyNj": "Kiểm tra giấy phép New Jersey (NJDOBI)",
+    "dutiesKnown": "Tôi biết số đã nộp 12 tháng qua (0 nếu chưa)",
+    "firstTime": "Nhập khẩu lần đầu — chưa nộp thuế",
+    "firstTimeNote": "Thuế đã nộp ghi $0. Nhập dự kiến 12 tháng tới bên dưới.",
+    "fExpectedDuties": "Thuế/phí dự kiến 12 tháng tới (USD, tùy chọn)",
+    "expectedNote": "Dùng số lớn hơn giữa đã nộp và dự kiến. Chưa biết thuế suất? Kiểm tra bằng máy tính chi phí đến nơi.",
+    "landedCostLink": "Mở máy tính chi phí đến nơi",
+    "estimateAssumption": "Ước tính dựa trên giả định: giá trị nhập năm × thuế suất bình quân %RATE%% bạn nhập. Đây không phải thuế suất đã kiểm chứng.",
+    "entryType": "Loại tờ khai",
+    "entryFormal": "Tờ khai chính thức",
+    "entryInformal": "Tờ khai không chính thức",
+    "entryUnsure": "Chưa chắc",
+    "regulatedQ": "Hàng chịu kiểm soát (PGA / AD-CVD / giấy phép)?",
+    "regYes": "Có",
+    "regNo": "Không",
+    "regUnsure": "Chưa chắc",
+    "notePerEntry": "Giá trị trung bình mỗi tờ khai: %VAL% — xét theo từng tờ khai, không chỉ tổng năm.",
+    "noteEntryType": "Loại tờ khai ảnh hưởng yêu cầu bond; hầu hết tờ khai chính thức đều cần.",
+    "noteRegulated": "Hàng chịu kiểm soát có thể cần bond ở mọi giá trị và số tiền lớn hơn.",
+    "noteEstimate": "Số thuế là ước tính giả định theo thuế suất bình quân %RATE%% bạn nhập.",
+    "noteFirstTime": "Nhập lần đầu: đã nộp $0; dùng dự kiến 12 tháng tới nếu có."
   },
   "importbox": {
     "title": "Bạn đang nhập khẩu gì?",

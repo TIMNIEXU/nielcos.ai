@@ -26,6 +26,12 @@ const BOND_KEYS = [
   "submit","sending","done","fail",
   "attnTitle","docusignTitle","docusignCta","docusignNote","disclaimer",
   "faqT","faq1q","faq1a","faq2q","faq2a","faq3q","faq3a","faq4q","faq4a",
+  "bondNotInsurance","entityNote","verifyIl","verifyNj",
+  "dutiesKnown","firstTime","firstTimeNote","fExpectedDuties","expectedNote",
+  "landedCostLink","estimateAssumption",
+  "entryType","entryFormal","entryInformal","entryUnsure",
+  "regulatedQ","regYes","regNo","regUnsure",
+  "notePerEntry","noteEntryType","noteRegulated","noteEstimate","noteFirstTime",
 ];
 
 export default async function BondPage({
@@ -76,6 +82,15 @@ export default async function BondPage({
       {/* wizard */}
       <section className="mx-auto max-w-4xl px-6 py-10 sm:py-14">
         <BondWizard messages={dict} locale={locale} docusignUrl={DOCUSIGN_URL} />
+
+        <div className="mt-8 rounded-2xl border border-line bg-white p-5 text-[13.5px] leading-relaxed text-ink-soft">
+          <p>{t("bondNotInsurance")}</p>
+          <p className="mt-2">{t("entityNote")}</p>
+          <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 font-bold text-brand">
+            <a href="https://idoi.illinois.gov/companies/agent-lookup.html" target="_blank" rel="noopener noreferrer" className="hover:underline">{t("verifyIl")} ↗</a>
+            <a href="https://www.nj.gov/dobi/inslic.htm" target="_blank" rel="noopener noreferrer" className="hover:underline">{t("verifyNj")} ↗</a>
+          </p>
+        </div>
 
         {/* how it works */}
         <div className="mt-10 grid gap-4 sm:grid-cols-3">

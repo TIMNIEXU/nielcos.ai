@@ -37,8 +37,14 @@ export default function BondWizard({
   const [entries, setEntries] = useState("");
   const [entriesUnknown, setEntriesUnknown] = useState(false);
   const [duties, setDuties] = useState("");
-  const [useEstimate, setUseEstimate] = useState(false);
-  const [avgRate, setAvgRate] = useState("15");
+  // known = actual past duties (0 is valid) · first = first-time importer
+  // (past duties $0) · estimate = unknown, assumption-based rate the user
+  // enters explicitly (no silent default rate).
+  const [dutiesMode, setDutiesMode] = useState<"known" | "first" | "estimate">("known");
+  const [avgRate, setAvgRate] = useState("");
+  const [expectedDuties, setExpectedDuties] = useState("");
+  const [entryType, setEntryType] = useState<"formal" | "informal" | "unsure">("unsure");
+  const [regulated, setRegulated] = useState<"yes" | "no" | "unsure">("unsure");
   const [hasBond, setHasBond] = useState<HasBond>("none");
 
   const [name, setName] = useState("");
@@ -63,26 +69,40 @@ export default function BondWizard({
 
   const iv = parseFloat(importValue) || 0;
   const en = entriesUnknown ? NaN : parseInt(entries, 10) || 0;
-  const dutiesVal = useEstimate
-    ? (iv * (parseFloat(avgRate) || 0)) / 100
-    : parseFloat(duties) || 0;
+  const pastDuties =
+    dutiesMode === "first"
+      ? 0
+      : dutiesMode === "estimate"
+        ? (iv * (parseFloat(avgRate) || 0)) / 100
+        : parseFloat(duties) || 0;
+  const expectedVal = parseFloat(expectedDuties) || 0;
+  // Size on whichever is higher: prior-12-month duties (CBP guidance) or
+  // the importer's expected next-12-month duties (first-time importers).
+  const dutiesVal = Math.max(pastDuties, expectedVal);
 
+  const perShipment = iv / Math.max(Number.isNaN(en) || en === 0 ? 1 : en, 1);
+  // Bond need is per entry, not annual value alone: formal entries and
+  // regulated goods can require a bond at any value.
   const rec: Rec =
-    iv > 0 && iv <= 2500
+    iv > 0 && perShipment <= 2500 && entryType !== "formal" && regulated !== "yes"
       ? "none_needed"
       : !Number.isNaN(en) && en > 0 && en < 4 && dutiesVal * 0.1 < 50000
         ? "stb"
         : "continuous";
 
   const contAmount = Math.max(50000, Math.ceil((dutiesVal * 0.1) / 10000) * 10000);
-  const perShipment = iv / Math.max(Number.isNaN(en) || en === 0 ? 1 : en, 1);
   const stbAmount = Math.max(1000, Math.ceil(perShipment / 1000) * 1000);
 
   const canNext0 = iv > 0;
-  const canNext1 = dutiesVal > 0;
+  // $0 past duties is a valid answer (first-time / no duties yet); only an
+  // empty field blocks. Estimate mode requires an explicitly entered rate.
+  const canNext1 =
+    dutiesMode === "first" ||
+    (dutiesMode === "known" && duties.trim() !== "") ||
+    (dutiesMode === "estimate" && avgRate.trim() !== "");
 
-  const why: string[] =
-    rec === "continuous"
+  const why: string[] = [
+    ...(rec === "continuous"
       ? [
           m.whyCont1,
           ...(hasBond === "cont" ? [m.whyCont3] : []),
@@ -90,7 +110,16 @@ export default function BondWizard({
         ]
       : rec === "stb"
         ? [m.whyStb1, m.whyStb2]
-        : [];
+        : []),
+    m.notePerEntry.replace("%VAL%", fmtUSD.format(perShipment)),
+    m.noteEntryType,
+    ...(regulated !== "no" ? [m.noteRegulated] : []),
+    ...(dutiesMode === "estimate"
+      ? [m.noteEstimate.replace("%RATE%", avgRate)]
+      : dutiesMode === "first"
+        ? [m.noteFirstTime]
+        : []),
+  ];
 
   async function submitLead() {
     if (!name.trim() || !email.trim() || sending) return;
@@ -102,7 +131,10 @@ export default function BondWizard({
       (rec === "stb" ? `, est ${fmtUSD.format(stbAmount)}/shipment` : "") +
       `, imports ${fmtUSD.format(iv)}/yr` +
       `, entries ${Number.isNaN(en) ? "unknown" : en}/yr` +
-      `, duties ${fmtUSD.format(dutiesVal)}, current bond: ${hasBond}.`;
+      `, duties ${fmtUSD.format(dutiesVal)} (mode ${dutiesMode}` +
+      (dutiesMode === "estimate" ? `, assumed rate ${avgRate}%` : "") +
+      `, expected next 12m ${fmtUSD.format(expectedVal)})` +
+      `, entry type ${entryType}, regulated ${regulated}, current bond: ${hasBond}.`;
     try {
       const res = await fetch("/api/public/insurance-quote", {
         method: "POST",
@@ -202,41 +234,80 @@ export default function BondWizard({
           {step === 1 && (
             <div className="space-y-5">
               <h2 className="text-xl font-black text-ink">{m.step2t}</h2>
-              {!useEstimate ? (
+              <div className="space-y-3">
+                {(
+                  [
+                    ["known", m.dutiesKnown],
+                    ["first", m.firstTime],
+                    ["estimate", m.estimateToggle],
+                  ] as [typeof dutiesMode, string][]
+                ).map(([v, label]) => (
+                  <label key={v} className={radioCls(dutiesMode === v)}>
+                    <input
+                      type="radio"
+                      name="dutiesMode"
+                      className="h-4 w-4 accent-brand"
+                      checked={dutiesMode === v}
+                      onChange={() => setDutiesMode(v)}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              {dutiesMode === "known" && (
                 <div>
                   <label className={labelCls}>{m.fDuties}</label>
                   <input
                     className={inputCls}
                     inputMode="decimal"
-                    placeholder="8000"
+                    placeholder="0"
                     value={duties}
                     onChange={(e) => setDuties(e.target.value.replace(/[^0-9.]/g, ""))}
                   />
                 </div>
-              ) : (
+              )}
+              {dutiesMode === "first" && (
+                <p className="text-[13.5px] text-ink-soft">{m.firstTimeNote}</p>
+              )}
+              {dutiesMode === "estimate" && (
                 <div>
                   <label className={labelCls}>{m.fAvgRate}</label>
                   <input
                     className={inputCls}
                     inputMode="decimal"
-                    placeholder="15"
+                    placeholder="e.g. 7.5"
                     value={avgRate}
                     onChange={(e) => setAvgRate(e.target.value.replace(/[^0-9.]/g, ""))}
                   />
-                  <p className="mt-2 text-[13px] text-faint">{m.estimateNote}</p>
-                  {iv > 0 && (parseFloat(avgRate) || 0) > 0 && (
+                  <p className="mt-2 text-[13px] text-faint">
+                    {m.estimateAssumption.replace("%RATE%", avgRate || "—")}
+                  </p>
+                  <a
+                    href={`/${locale}/landed-cost`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-block text-[13.5px] font-bold text-brand hover:underline"
+                  >
+                    {m.landedCostLink} ↗
+                  </a>
+                  {iv > 0 && avgRate.trim() !== "" && (
                     <p className="mt-1 text-[15px] font-black text-brand">
                       ≈ {fmtUSD.format((iv * (parseFloat(avgRate) || 0)) / 100)}
                     </p>
                   )}
                 </div>
               )}
-              <button
-                onClick={() => setUseEstimate(!useEstimate)}
-                className="text-[13.5px] font-bold text-brand hover:underline"
-              >
-                {m.estimateToggle}
-              </button>
+              <div>
+                <label className={labelCls}>{m.fExpectedDuties}</label>
+                <input
+                  className={inputCls}
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={expectedDuties}
+                  onChange={(e) => setExpectedDuties(e.target.value.replace(/[^0-9.]/g, ""))}
+                />
+                <p className="mt-2 text-[13px] text-faint">{m.expectedNote}</p>
+              </div>
             </div>
           )}
 
@@ -263,6 +334,33 @@ export default function BondWizard({
                   </label>
                 ))}
               </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div>
+                  <label className={labelCls}>{m.entryType}</label>
+                  <select
+                    className={inputCls}
+                    value={entryType}
+                    onChange={(e) => setEntryType(e.target.value as typeof entryType)}
+                  >
+                    <option value="formal">{m.entryFormal}</option>
+                    <option value="informal">{m.entryInformal}</option>
+                    <option value="unsure">{m.entryUnsure}</option>
+                  </select>
+                </div>
+                <div>
+                  <label className={labelCls}>{m.regulatedQ}</label>
+                  <select
+                    className={inputCls}
+                    value={regulated}
+                    onChange={(e) => setRegulated(e.target.value as typeof regulated)}
+                  >
+                    <option value="yes">{m.regYes}</option>
+                    <option value="no">{m.regNo}</option>
+                    <option value="unsure">{m.regUnsure}</option>
+                  </select>
+                </div>
+              </div>
+              <p className="text-[13px] leading-relaxed text-faint">{m.bondNotInsurance}</p>
             </div>
           )}
 

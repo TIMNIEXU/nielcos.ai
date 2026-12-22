@@ -1992,7 +1992,7 @@
   "insurance": {
     "eyebrow": "货物保险 · 海运 / 空运",
     "title": "给每一票货，加一份保障。",
-    "sub": "NIEL COS 为向美国出口的全球贸易商安排货物保险——海运、空运、仓到仓全覆盖。经持牌保险代理出面办理。询价免费，出单之前不收任何费用。",
+    "sub": "NIEL COS 是技术平台；面向美国的海运、空运及仓到仓货物保险由持牌保险代理 Niel Insurance Agency LLC 安排。询价免费，出单前不收费。",
     "covEyebrow": "我们可以安排",
     "covTitle": "按你的出货方式配保障",
     "coverages": [
@@ -2002,11 +2002,11 @@
       },
       {
         "t": "仓到仓",
-        "d": "从起运地仓库到目的地仓库全程覆盖，含中转仓储段。"
+        "d": "可覆盖起运仓到目的仓（含中转仓储），但须以保单条款、免赔额、除外责任及核保批准为准；仓储期间并非自动全覆盖，须以保单约定为准。"
       },
       {
         "t": "或有险",
-        "d": "承运人责任不够赔时补上，适合货代及其客户。"
+        "d": "在承运人责任赔偿不足时可能补足部分差额，须以保单条款、免赔额、除外责任及核保批准为准，不保证全额补足。适合货代及其客户。"
       },
       {
         "t": "库存险",
@@ -2043,7 +2043,7 @@
     "credTitle": "经持牌保险代理办理",
     "credBody": "Niel Insurance Agency LLC · Illinois License #3004050191 · New Jersey License #262024174779",
     "credContact": "732-338-8098 · info@nielinsurance.com · 服务 Illinois / New Jersey",
-    "disclaimer": "保险由持牌代理安排，最终保障范围与条款以保单正本为准。",
+    "disclaimer": "NIEL COS 是技术平台。保险由持牌保险代理 Niel Insurance Agency LLC 安排（IL #3004050191 · NJ #262024174779）；保险风险由承保的保险公司承担，而非 NIEL COS 或代理机构。最终保障以保单正本为准（含免赔额与除外责任），并须经核保批准，且受所在州可售范围限制。",
     "ctaTitle": "往美国出货？先把保障配好。",
     "ctaSub": "告诉我们货值和路线，剩下的交给持牌代理。",
     "ctaB1": "免费询价",
@@ -2052,16 +2052,19 @@
     "heroBondCta": "海关保证金",
     "bondEyebrow": "海关保证金",
     "bondTitle": "进口美国，先办好海关保证金。",
-    "bondBody": "美国海关要求每一位进口商都持有海关保证金（Customs Bond），用于担保关税、税费按时缴纳。没有保证金，货物无法清关。连续保证金（Continuous Bond）一年内所有进口通用；单次保证金（Single Transaction Bond）只保一票货。",
+    "bondBody": "海关保证金（Customs Bond）是否需要，取决于申报类型、商品种类及适用的 CBP 要求。Customs Bond 是向美国政府提供的担保，保证关税、税费按时缴纳——它不是货物保险，不赔偿进口商的货损货差。连续保证金保一年内多次申报，单次保证金只保一票。",
     "bondPoints": [
-      "美国海关（CBP）强制要求，所有商业进口必备",
+      "是否需要 Customs Bond 取决于申报类型、商品种类及适用的 CBP 要求",
       "连续保证金：一份保函，保全年进口",
       "单次保证金：一票货，一份保函"
     ],
     "bondCta": "立即申请保证金",
     "bondNote": "DocuSign 在线申请，安全快捷——由持牌保险代理 Niel Insurance Agency LLC（IL #3004050191）受理。",
     "bondWizardCta": "先做 60 秒智能评估",
-    "bondWizardSub": "不确定需要哪种 bond？先测一下再申请。"
+    "bondWizardSub": "不确定需要哪种 bond？先测一下再申请。",
+    "entityNote": "NIEL COS 是技术平台；Niel Insurance Agency LLC 是安排保险的持牌代理；承保方（保险公司）承担保险风险。",
+    "verifyIl": "核实伊利诺伊执照（Illinois DOI）",
+    "verifyNj": "核实新泽西执照（NJDOBI）"
   },
   "insuranceApp": {
     "title": "保险",
@@ -2173,7 +2176,7 @@
     "recStb": "建议：Single Transaction Bond（单票保证金）",
     "recStbD": "一票一保，一年只进口几次时更灵活。",
     "recNone": "您可能暂时不需要 bond",
-    "recNoneD": "货值 $2,500 及以下的商业进口通常不需要 bond（部分受管制商品除外）。",
+    "recNoneD": "是否需要 Customs Bond 取决于申报类型、商品种类及适用的 CBP 要求。非正式申报门槛以下的货物通常不需要，但正式申报及部分受管制商品在任何货值下都可能需要——申报前请确认。",
     "whyTitle": "为什么这样建议",
     "whyCont1": "年报关 4 票以上，一张年度 bond 通常比逐票购买更划算。",
     "whyCont2": "估算的 bond 金额已达到 CBP 最低 $50,000 要求。",
@@ -2204,13 +2207,37 @@
     "faq1q": "Continuous 和单票 bond 有什么区别？",
     "faq1a": "Continuous 一年有效，覆盖所有口岸所有票；单票 bond 只保一票。一年进口 4 次以上，continuous 通常更划算。",
     "faq2q": "谁需要 customs bond？",
-    "faq2a": "货值超过 $2,500 的商业进口通常需要；部分受管制商品任何货值都需要。",
+    "faq2a": "是否需要 Customs Bond 取决于申报类型、商品种类及适用的 CBP 要求。几乎所有正式申报都需要，部分非正式申报也需要（例如某些受管制商品）。",
     "faq3q": "Bond 金额怎么定？",
     "faq3a": "CBP 规则：过去 12 个月关税税费的 10%，最低 $50,000。超过 $50,000 需要提供财务资料核保。",
     "faq4q": "申请要收费吗？",
     "faq4a": "不收费——即使核保不通过也不收费。保费按年收取，首年有优惠价。",
     "attnTitle": "请注意",
-    "contPriceNote": "年保费以核保为准，提交评估后我们给您准确报价。申请免费。"
+    "contPriceNote": "年保费以核保为准，提交评估后我们给您准确报价。申请免费。",
+    "bondNotInsurance": "Customs Bond 是向美国政府提供的担保，保证关税、税费按时缴纳。它不是货物保险，不赔偿进口商的货损货差。",
+    "entityNote": "NIEL COS 是技术平台；Bond 由持牌保险代理 Niel Insurance Agency LLC 安排（IL #3004050191 · NJ #262024174779）；担保公司（承保方）承担风险。",
+    "verifyIl": "核实伊利诺伊执照（Illinois DOI）",
+    "verifyNj": "核实新泽西执照（NJDOBI）",
+    "dutiesKnown": "我知道过去 12 个月缴纳的金额（没有则填 0）",
+    "firstTime": "首次进口——尚未缴纳过关税",
+    "firstTimeNote": "过去税费记为 $0。请在下方填写未来 12 个月预计税费，使估算反映计划进口量。",
+    "fExpectedDuties": "未来 12 个月预计关税 / 税费（美元，选填）",
+    "expectedNote": "与过去税费取较高者估算金额。不确定税率？先用我们的到岸成本计算器估算。",
+    "landedCostLink": "打开到岸成本计算器",
+    "estimateAssumption": "基于假设的估算：年进口货值 × 您填写的 %RATE%% 平均税率。这不是已核实的税率——请在到岸成本计算器核对产品实际税率。",
+    "entryType": "申报类型",
+    "entryFormal": "正式申报（Formal entry）",
+    "entryInformal": "非正式申报（Informal entry）",
+    "entryUnsure": "不确定",
+    "regulatedQ": "是否受管制商品（PGA / AD-CVD / 特殊许可）？",
+    "regYes": "是",
+    "regNo": "否",
+    "regUnsure": "不确定",
+    "notePerEntry": "每票平均货值：%VAL%——是否需要 Bond 按单票判断，不只看年总货值。",
+    "noteEntryType": "申报类型影响是否需要 Bond：几乎所有正式申报都需要，部分非正式申报也需要。",
+    "noteRegulated": "受管制商品（PGA、AD/CVD、许可）在任何货值下都可能需要 Bond，且金额可能更高。",
+    "noteEstimate": "税费数字是基于您填写的 %RATE%% 平均税率的假设估算，并非已核实税率。",
+    "noteFirstTime": "首次进口：过去税费 $0；估算采用您填写的未来 12 个月预计税费（如有）。"
   },
   "importbox": {
     "title": "你要进口什么？",

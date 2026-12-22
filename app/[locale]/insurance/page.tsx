@@ -190,7 +190,12 @@ export default async function InsurancePage({
                 </p>
                 <p className="mt-2 text-[17px] font-bold text-ink">{t("credTitle")}</p>
                 <p className="mt-3 text-[13.5px] leading-relaxed text-muted">{t("credBody")}</p>
+                <p className="mt-2 text-[13.5px] leading-relaxed text-muted">{t("entityNote")}</p>
                 <p className="mt-2 text-[13.5px] font-semibold text-ink-soft">{t("credContact")}</p>
+                <p className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-[13px] font-bold text-brand">
+                  <a href="https://idoi.illinois.gov/companies/agent-lookup.html" target="_blank" rel="noopener noreferrer" className="hover:underline">{t("verifyIl")} ↗</a>
+                  <a href="https://www.nj.gov/dobi/inslic.htm" target="_blank" rel="noopener noreferrer" className="hover:underline">{t("verifyNj")} ↗</a>
+                </p>
               </div>
               <div className="dash-card p-6 sm:p-7">
                 <p className="text-[13px] leading-relaxed text-faint">{t("disclaimer")}</p>

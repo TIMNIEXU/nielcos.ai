@@ -1992,7 +1992,7 @@
   "insurance": {
     "eyebrow": "Cargo insurance · Ocean & air",
     "title": "Every shipment deserves coverage.",
-    "sub": "NIEL COS arranges cargo insurance for global traders shipping to the United States — ocean, air, and warehouse-to-warehouse. Placed through a licensed insurance agency. Quotes are free; nothing is charged before a policy is issued.",
+    "sub": "NIEL COS is the technology platform; cargo insurance for ocean, air, and warehouse-to-warehouse shipments to the United States is arranged by Niel Insurance Agency LLC, a licensed insurance agency. Quotes are free; nothing is charged before a policy is issued.",
     "covEyebrow": "What we arrange",
     "covTitle": "Coverage for the way you ship",
     "coverages": [
@@ -2002,11 +2002,11 @@
       },
       {
         "t": "Warehouse-to-warehouse",
-        "d": "Continuous cover from origin warehouse to destination warehouse, including the transit storage leg."
+        "d": "May cover goods from origin warehouse to destination warehouse, including transit storage, subject to the issued policy's terms, deductible, exclusions, and underwriting approval. Storage periods are not automatically covered unless the policy says so."
       },
       {
         "t": "Contingent cargo",
-        "d": "Fills the gap when a carrier's liability falls short. Built for forwarders and their customers."
+        "d": "May help fill a gap when a carrier's liability falls short, subject to policy terms, deductible, exclusions, and underwriting approval — it does not guarantee full recovery of any shortfall. Built for forwarders and their customers."
       },
       {
         "t": "Stock throughput",
@@ -2043,7 +2043,7 @@
     "credTitle": "Placed through a licensed insurance agency",
     "credBody": "Niel Insurance Agency LLC · Illinois License #3004050191 · New Jersey License #262024174779",
     "credContact": "732-338-8098 · info@nielinsurance.com · Serving Illinois / New Jersey",
-    "disclaimer": "Insurance is arranged by a licensed agency. Final coverage and terms follow the issued policy.",
+    "disclaimer": "NIEL COS is a technology platform. Insurance is arranged by Niel Insurance Agency LLC, a licensed insurance agency (IL #3004050191 · NJ #262024174779); the insurer/underwriter — not NIEL COS or the agency — bears the insurance risk. Final coverage and terms follow the issued policy, including deductible and exclusions, and are subject to underwriting approval and availability in your state.",
     "ctaTitle": "Shipping to the US? Get covered first.",
     "ctaSub": "Tell us the cargo value and route — a licensed agent handles the rest.",
     "ctaB1": "Request a quote",
@@ -2052,16 +2052,19 @@
     "heroBondCta": "Customs Bond",
     "bondEyebrow": "Customs Bond",
     "bondTitle": "Importing into the US? Start with your customs bond.",
-    "bondBody": "US Customs requires every importer to hold a customs bond — it guarantees your duties, taxes, and fees get paid. No bond, no clearance. A continuous bond covers all your shipments for a full year; a single-transaction bond covers one entry.",
+    "bondBody": "Customs bond requirements depend on the entry type, commodity and applicable CBP requirements. A customs bond is a guarantee to the U.S. government that duties, taxes, and fees will be paid — it is not cargo insurance and does not compensate the importer for lost or damaged goods. A continuous bond covers entries for a full year; a single-transaction bond covers one entry.",
     "bondPoints": [
-      "Required by US Customs (CBP) for every commercial import",
+      "Customs bond requirements depend on the entry type, commodity and applicable CBP requirements",
       "Continuous bond: one bond, a full year of entries",
       "Single-transaction bond: one shipment, one bond"
     ],
     "bondCta": "Apply for a bond now",
     "bondNote": "Secure online application via DocuSign — processed by Niel Insurance Agency LLC, a licensed insurance agency (IL #3004050191).",
     "bondWizardCta": "Take the 60-second smart assessment",
-    "bondWizardSub": "Not sure which bond you need? Get a recommendation first."
+    "bondWizardSub": "Not sure which bond you need? Get a recommendation first.",
+    "entityNote": "NIEL COS is the technology platform. Niel Insurance Agency LLC is the licensed agency arranging coverage; the insurer/underwriter bears the risk.",
+    "verifyIl": "Verify Illinois license (Illinois DOI)",
+    "verifyNj": "Verify New Jersey license (NJDOBI)"
   },
   "insuranceApp": {
     "title": "Insurance",
@@ -2173,7 +2176,7 @@
     "recStb": "Recommended: Single Transaction Bond",
     "recStbD": "One bond per shipment — flexible when you import only a few times a year.",
     "recNone": "You may not need a bond yet",
-    "recNoneD": "Commercial imports valued at $2,500 or less usually don't require a bond (some regulated commodities are exceptions).",
+    "recNoneD": "Customs bond requirements depend on the entry type, commodity and applicable CBP requirements. Shipments at or below the informal-entry threshold often do not require a bond, but formal entries and some regulated commodities may require one at any value — confirm before filing.",
     "whyTitle": "Why this recommendation",
     "whyCont1": "With 4+ entries a year, one annual bond usually costs less than buying per shipment.",
     "whyCont2": "Your estimated bond amount already reaches the CBP $50,000 minimum.",
@@ -2204,13 +2207,37 @@
     "faq1q": "Continuous vs. single-transaction — what's the difference?",
     "faq1a": "A continuous bond lasts 12 months and covers every entry at every port. A single-transaction bond covers one shipment only. Import 4+ times a year and continuous is usually cheaper.",
     "faq2q": "Who needs a customs bond?",
-    "faq2a": "Commercial imports valued over $2,500 generally require one; some regulated commodities need a bond at any value.",
+    "faq2a": "Customs bond requirements depend on the entry type, commodity and applicable CBP requirements. Almost all formal entries require a bond, and some informal entries do too (for example, certain regulated commodities).",
     "faq3q": "How is the bond amount set?",
     "faq3a": "CBP guidance: 10% of the duties, taxes and fees you paid in the prior 12 months, with a $50,000 minimum. Amounts above $50,000 require financials for underwriting.",
     "faq4q": "Does applying cost anything?",
     "faq4a": "No — applying is free, even if underwriting declines. Premium is billed annually, with a first-year special available.",
     "attnTitle": "Important",
-    "contPriceNote": "The annual premium is quoted after underwriting — submit your assessment and we will get you an exact figure. Applying is free."
+    "contPriceNote": "The annual premium is quoted after underwriting — submit your assessment and we will get you an exact figure. Applying is free.",
+    "bondNotInsurance": "A customs bond is a guarantee to the U.S. government that duties, taxes, and fees will be paid. It is not cargo insurance and does not compensate the importer for lost or damaged goods.",
+    "entityNote": "NIEL COS is the technology platform. Bonds are arranged by Niel Insurance Agency LLC, a licensed insurance agency (IL #3004050191 · NJ #262024174779); the surety/underwriter bears the risk.",
+    "verifyIl": "Verify Illinois license (Illinois DOI)",
+    "verifyNj": "Verify New Jersey license (NJDOBI)",
+    "dutiesKnown": "I know what I paid in the last 12 months (enter 0 if none)",
+    "firstTime": "First-time importer — no duties paid yet",
+    "firstTimeNote": "Past duties are recorded as $0. Add your expected duties for the next 12 months below so the estimate reflects your planned volume.",
+    "fExpectedDuties": "Expected duties / taxes / fees, next 12 months (USD, optional)",
+    "expectedNote": "Used with past duties (whichever is higher) to size the estimate. Not sure of your rate? Estimate it with our Landed Cost calculator first.",
+    "landedCostLink": "Open Landed Cost calculator",
+    "estimateAssumption": "Assumption-based estimate: annual import value × %RATE%% average duty rate, the rate you entered. This is not a verified duty rate — check your product's actual rate in the Landed Cost calculator.",
+    "entryType": "Entry type",
+    "entryFormal": "Formal entry",
+    "entryInformal": "Informal entry",
+    "entryUnsure": "Not sure",
+    "regulatedQ": "Regulated goods (PGA / AD-CVD / special permits)?",
+    "regYes": "Yes",
+    "regNo": "No",
+    "regUnsure": "Not sure",
+    "notePerEntry": "Average value per entry: %VAL% — bond need is judged per entry, not on annual value alone.",
+    "noteEntryType": "Entry type affects whether a bond is required: almost all formal entries require one, and some informal entries do too.",
+    "noteRegulated": "Regulated commodities (PGA, AD/CVD, permits) can require a bond at any value and may need a larger amount.",
+    "noteEstimate": "Duty figure is an assumption-based estimate using a %RATE%% average rate you entered — not a verified rate.",
+    "noteFirstTime": "First-time importer: past duties $0; estimate uses your expected next-12-month duties where provided."
   },
   "importbox": {
     "title": "What are you importing?",
