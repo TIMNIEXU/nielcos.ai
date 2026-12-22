@@ -25,7 +25,10 @@ export default function Reveal({
           }
         });
       },
-      { threshold: 0.12 }
+      // threshold 0 + pre-trigger margin: a 0.12 threshold on tall blocks
+      // can never be reached (permanent invisibility) and fast scrolling
+      // left cards blank; reveal as soon as any part nears the viewport.
+      { threshold: 0, rootMargin: "0px 0px 160px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();

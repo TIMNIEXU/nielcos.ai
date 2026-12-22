@@ -113,15 +113,16 @@ export default function Header() {
   ];
 
   const linkCls =
-    "whitespace-nowrap rounded-lg px-2.5 py-2 text-[13.5px] font-medium text-ink-soft transition-colors hover:bg-brand-tint-soft hover:text-brand";
+    "whitespace-nowrap rounded-lg px-2 py-2 text-[13px] font-medium text-ink-soft transition-colors hover:bg-brand-tint-soft hover:text-brand 2xl:px-2.5 2xl:text-[13.5px]";
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
-        <Link href={`/${locale}`} aria-label="NIEL COS home">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-5 lg:px-8">
+        <Link href={`/${locale}`} aria-label="NIEL COS home" className="shrink-0">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-0.5 lg:flex">
+        {/* 10 links only fit from xl up; at lg they overlapped the logo */}
+        <nav className="hidden min-w-0 items-center gap-0.5 xl:flex">
           {links.map((l) => (
             <Link key={l.href} href={l.href} className={linkCls}>
               {l.label}
