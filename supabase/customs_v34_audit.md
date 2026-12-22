@@ -1,6 +1,6 @@
 # customs_v34 audit — AD/CVD HTS backfill + name cleanup (2026-12-21)
 
-Recovered HTS for **129 of 157** cases missing hts_references, extracted from Federal Register scope appendices (full text fetched 2026-12-21, 111 notices downloaded, no 429 stop). **28 cases remain NULL** — no extractable HTS list in their notices; UI flags them Data incomplete.
+Recovered HTS for **129 of 157** cases missing hts_references, extracted from Federal Register scope appendices (full text fetched 2026-12-21, 111 notices downloaded, no 429 stop). **28 census cases remain without extracted HTS** (4 already carry curated HTS in the DB; live missing count 153 → 24 after this SQL) — no extractable HTS list in their notices; UI flags them Data incomplete.
 
 ## Recovered (case · country · product · #HTS · source FR doc)
 

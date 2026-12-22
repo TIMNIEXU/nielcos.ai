@@ -8,7 +8,9 @@
 --    recovered from Federal Register scope appendices (full text
 --    fetched 2026-12-21, no rate-limit stop). Guarded by
 --    "hts_references is null" — never overwrites existing/curated HTS.
---    28 cases still have no extractable HTS list in their notices
+--    28 census cases still have no extractable HTS list in their notices
+--    (4 of them already carry curated HTS in the DB, so the live
+--    missing-HTS count goes 153 -> 24)
 --    (scope incorporated by reference or no HTS paragraph); they stay
 --    NULL and the UI flags them "Data incomplete" — missing HTS in
 --    this census never means the order does not apply.
@@ -162,7 +164,7 @@ update public.ad_cvd_cases set product_name_original = product_name, product_nam
 -- ---- 3) Verify (expected after run) ----
 -- select count(*) from public.ad_cvd_cases where status='order_in_place';            -- 851
 -- select count(*) from public.ad_cvd_cases where status='order_in_place'
---   and hts_references is null;                                                      -- 28
+--   and hts_references is null;                                                      -- 24 (was 153)
 -- select case_number, hts_references from public.ad_cvd_cases
 --   where case_number='A-721-001';  -- 7213.10.0000, 7214.20.0000, 7228.30.8010, ...
 -- select case_number, product_name, product_name_original from public.ad_cvd_cases
