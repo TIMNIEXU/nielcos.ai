@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
   try {
     const r = await fetch(fr.raw_text_url, { next: { revalidate: 86400 } });
     if (!r.ok) throw new Error(String(r.status));
-    const text = (await r.text()).slice(0, 300_000);
+    const text = (await r.text()).replace(/<\/?(pre|body|html)>/gi, "").trim().slice(0, 300_000);
     return NextResponse.json({ doc, text, pdf_url: fr.pdf_url ?? null, html_url: fr.html_url ?? null });
   } catch {
     return NextResponse.json(
