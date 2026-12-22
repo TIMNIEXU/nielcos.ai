@@ -11,15 +11,16 @@ import { useTranslations } from "next-intl";
 
 type Mini = {
   ok: boolean;
-  risk: "no_case" | "possible" | "potential" | "high_risk";
+  risk: "no_case" | "insufficient_info" | "possible" | "potential" | "high_risk";
   human_review_required: boolean;
-  matches: { product_keyword: string; case_numbers: string | null; case_type: string }[];
+  matches: { product_keyword: string; case_numbers: string | null; case_type: string; scope_match?: string }[];
 };
 
 const DOT: Record<string, string> = {
   high_risk: "bg-red-500",
   potential: "bg-amber-500",
   possible: "bg-amber-400",
+  insufficient_info: "bg-slate-400",
   no_case: "bg-emerald-500",
 };
 
@@ -58,8 +59,9 @@ export default function AdCvdRiskCard({
     high_risk: "adcvdHighRisk",
     potential: "adcvdPotential",
     possible: "adcvdPossible",
+    insufficient_info: "adcvdInsufficient",
     no_case: "adcvdNoCase",
-  }[mini.risk] as "adcvdHighRisk" | "adcvdPotential" | "adcvdPossible" | "adcvdNoCase";
+  }[mini.risk] as "adcvdHighRisk" | "adcvdPotential" | "adcvdPossible" | "adcvdInsufficient" | "adcvdNoCase";
 
   return (
     <div className="mt-6">
@@ -77,10 +79,10 @@ export default function AdCvdRiskCard({
             {t("adcvdFull")}
           </Link>
         </div>
-        {mini.matches.length > 0 && (
+        {mini.matches.some((m) => m.scope_match !== "none") && (
           <p className="mt-2 text-[13px] leading-relaxed text-ink-soft">
             {t("adcvdMatch")}:{" "}
-            {mini.matches.slice(0, 2).map((m, i) => (
+            {mini.matches.filter((m) => m.scope_match !== "none").slice(0, 2).map((m, i) => (
               <span key={i} className="font-semibold capitalize text-ink">
                 {m.product_keyword}
                 {m.case_numbers ? ` (${m.case_numbers})` : ""}{i < Math.min(mini.matches.length, 2) - 1 ? "; " : ""}

@@ -27,6 +27,7 @@ type Match = {
   hts_prefix: string | null;
   status: string;
   scope_match: "potential" | "review" | "none";
+  match_reason?: string;
   scope_summary: string | null;
   exclusions: string | null;
   last_verified: string | null;
@@ -35,7 +36,7 @@ type Match = {
 
 type Result = {
   ok: boolean;
-  risk: "no_case" | "possible" | "potential" | "high_risk";
+  risk: "no_case" | "insufficient_info" | "possible" | "potential" | "high_risk";
   human_review_required: boolean;
   origin_missing: boolean;
   product: string;
@@ -57,18 +58,21 @@ const RISK_STYLE: Record<string, string> = {
   high_risk: "border-red-200 bg-red-50",
   potential: "border-amber-200 bg-amber-50",
   possible: "border-amber-200 bg-amber-50",
+  insufficient_info: "border-slate-300 bg-slate-50",
   no_case: "border-emerald-200 bg-emerald-50",
 };
 const RISK_TEXT: Record<string, string> = {
   high_risk: "text-red-700",
   potential: "text-amber-700",
   possible: "text-amber-700",
+  insufficient_info: "text-slate-600",
   no_case: "text-emerald-700",
 };
 const RISK_KEY: Record<string, string> = {
   high_risk: "riskHighRisk",
   potential: "riskPotential",
   possible: "riskPossible",
+  insufficient_info: "riskInsufficient",
   no_case: "riskNoCase",
 };
 /* Evidence ladder: no_case → possible → potential → high_risk → human review */
@@ -92,7 +96,7 @@ function splitCases(caseNumbers: string | null): { ad: string[]; cvd: string[] }
 
 function activeIndex(risk: string, humanReview: boolean): number {
   if (risk === "high_risk" && humanReview) return 4;
-  return { no_case: 0, possible: 1, potential: 2, high_risk: 3 }[risk] ?? 0;
+  return { no_case: 0, insufficient_info: 1, possible: 1, potential: 2, high_risk: 3 }[risk] ?? 0;
 }
 
 export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
@@ -114,6 +118,14 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
     if (p) setProduct(p);
     if (h) setHts(h);
   }, []);
+
+  /* Any input change invalidates the previous result: clear it (and the
+     inquiry CTA inside it) so stale risk levels are never acted on. */
+  const edit = (setter: (v: string) => void) => (v: string) => {
+    setter(v);
+    setResult(null);
+    setErr(false);
+  };
 
   const submit = async () => {
     if (!product.trim() || working) return;
@@ -153,7 +165,7 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
         <label className="block text-[13px] font-bold text-ink">{t.fProduct}</label>
         <input
           value={product}
-          onChange={(e) => setProduct(e.target.value)}
+          onChange={(e) => edit(setProduct)(e.target.value)}
           placeholder={t.fProductPh}
           className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-brand focus:outline-none"
         />
@@ -162,7 +174,7 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
             <label className="block text-[13px] font-bold text-ink">{t.fOrigin}</label>
             <select
               value={origin}
-              onChange={(e) => setOrigin(e.target.value)}
+              onChange={(e) => edit(setOrigin)(e.target.value)}
               className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-ink focus:border-brand focus:outline-none"
             >
               <option value="">{t.fOriginPh}</option>
@@ -175,7 +187,7 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
             <label className="block text-[13px] font-bold text-ink">{t.fHts}</label>
             <input
               value={hts}
-              onChange={(e) => setHts(e.target.value)}
+              onChange={(e) => edit(setHts)(e.target.value)}
               placeholder={t.fHtsPh}
               className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-brand focus:outline-none"
             />
@@ -184,7 +196,7 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
             <label className="block text-[13px] font-bold text-ink">{t.fMfr}</label>
             <input
               value={mfr}
-              onChange={(e) => setMfr(e.target.value)}
+              onChange={(e) => edit(setMfr)(e.target.value)}
               placeholder={t.fMfrPh}
               className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-brand focus:outline-none"
             />
@@ -193,7 +205,7 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
             <label className="block text-[13px] font-bold text-ink">{t.fExporter}</label>
             <input
               value={exporter}
-              onChange={(e) => setExporter(e.target.value)}
+              onChange={(e) => edit(setExporter)(e.target.value)}
               placeholder={t.fExporterPh}
               className="mt-2 w-full rounded-xl border border-line bg-white px-4 py-2.5 text-[14px] text-ink placeholder:text-faint focus:border-brand focus:outline-none"
             />
@@ -259,7 +271,10 @@ export default function AdCvdChecker({ t, locale }: { t: L; locale: string }) {
                     <dl className="mt-3 space-y-2 text-[13px]">
                       <div className="flex gap-3"><dt className="w-36 shrink-0 font-semibold text-ink-soft">{t.adCase}</dt><dd className="font-mono font-bold text-ink">{ad.join(" / ") || "—"}</dd></div>
                       <div className="flex gap-3"><dt className="w-36 shrink-0 font-semibold text-ink-soft">{t.cvdCase}</dt><dd className="font-mono font-bold text-ink">{cvd.join(" / ") || "—"}</dd></div>
-                      <div className="flex gap-3"><dt className="w-36 shrink-0 font-semibold text-ink-soft">{t.scopeMatch}</dt><dd className="font-bold text-ink">{m.scope_match === "potential" ? t.scopePotential : t.scopeReview}</dd></div>
+                      <div className="flex gap-3"><dt className="w-36 shrink-0 font-semibold text-ink-soft">{t.scopeMatch}</dt><dd className="font-bold text-ink">{m.scope_match === "potential" ? t.scopePotential : m.scope_match === "none" ? t.scopeNone : t.scopeReview}</dd></div>
+                      {m.match_reason && (
+                        <div className="flex gap-3"><dt className="w-36 shrink-0 font-semibold text-ink-soft">{t.whyTitle}</dt><dd className="text-ink-soft">{m.match_reason}</dd></div>
+                      )}
                       <div className="flex gap-3"><dt className="w-36 shrink-0 font-semibold text-ink-soft">{t.exclusionMatch}</dt><dd className="text-ink-soft">{m.exclusions || t.exclusionNotEstablished}</dd></div>
                     </dl>
 

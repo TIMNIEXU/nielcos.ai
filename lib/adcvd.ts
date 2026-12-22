@@ -50,7 +50,12 @@ export type AdCvdCheckInput = {
   exporter?: string;
 };
 
-export type RiskLevel = "no_case" | "possible" | "potential" | "high_risk";
+export type RiskLevel =
+  | "no_case"
+  | "insufficient_info"
+  | "possible"
+  | "potential"
+  | "high_risk";
 export type ScopeMatch = "potential" | "review" | "none";
 
 export type AdCvdMatch = {
@@ -61,6 +66,10 @@ export type AdCvdMatch = {
   hts_prefix: string | null;
   status: string;
   scope_match: ScopeMatch;
+  /** Why this candidate was retrieved and how the scope judgment went.
+      Downgraded candidates (scope_match "none") are retrieval-only:
+      listed for transparency, excluded from the risk level. */
+  match_reason: string;
   scope_summary: string | null;
   exclusions: string | null;
   last_verified: string | null;
@@ -123,15 +132,53 @@ const GENERIC_TOKENS = new Set([
   "certain", "product", "part", "thereof", "type", "grade",
   "plastic", "paper", "light", "steel", "aluminum", "wood", "wooden",
   "metal", "glass", "rubber", "iron", "ceramic",
+  /* Container/state words: "empty plastic case" must never, by itself,
+     retrieve-and-promote e.g. Hard Empty Capsules (A-570-184). */
+  "empty", "hard", "case", "box", "container", "good", "article", "unit",
 ]);
+
+/* Negative-attribute rules: scope-defining conditions that a product
+   description can affirmatively contradict. When the order's product
+   language carries the scope term, the input carries a contradicting
+   attribute, and the scope head noun itself is absent, the candidate is
+   downgraded to retrieval-only with this reason. */
+const NEGATIVE_RULES: { scope: string[]; contradict: string[]; reason: string }[] = [
+  {
+    scope: ["capsule"],
+    contradict: ["durable", "rigid", "protective", "reusable", "flosser", "toothbrush", "storage", "travel"],
+    reason:
+      "Order scope covers fillable, water-soluble edible hard empty capsules (disintegrating in water); a durable/rigid protective case does not meet those scope conditions.",
+  },
+  {
+    scope: ["soluble", "edible", "gelatin", "gelatine"],
+    contradict: ["durable", "rigid", "protective", "reusable", "flosser", "toothbrush"],
+    reason:
+      "Order scope is defined by soluble/edible composition; a durable rigid good contradicts that scope condition.",
+  },
+];
 
 const STOP = new Set([
   "the", "and", "of", "for", "a", "an", "from", "with", "to", "in", "on",
   "or", "by", "as", "at", "is", "are", "be", "this", "that", "it", "its",
 ]);
 
+const ORIGIN_ALIASES: Record<string, string> = {
+  "TÜRKIYE": "TURKEY",
+  "TURKIYE": "TURKEY",
+  "VIET NAM": "VIETNAM",
+  "REPUBLIC OF KOREA": "SOUTH KOREA",
+  "KOREA": "SOUTH KOREA",
+  "RUSSIAN FEDERATION": "RUSSIA",
+  "PRC": "CHINA",
+  "PEOPLE'S REPUBLIC OF CHINA": "CHINA",
+  "UAE": "UNITED ARAB EMIRATES",
+  "U.K.": "UNITED KINGDOM",
+  "CZECHIA": "CZECH REPUBLIC",
+};
+
 export function normOrigin(s: string): string {
-  return (s || "").trim().toUpperCase();
+  const u = (s || "").trim().toUpperCase();
+  return ORIGIN_ALIASES[u] ?? u;
 }
 
 function singularize(w: string): string {
@@ -162,6 +209,65 @@ function htsHit(inputHts: string, prefix: string | null): boolean {
   return h.startsWith(p) || p.startsWith(h);
 }
 
+/* Head noun of an order's product name: last non-generic token
+   ("Hard Empty Capsules" -> capsule, "Aluminum Extrusions" -> extrusion).
+   Retrieval (keyword/HTS overlap) only surfaces candidates; the scope
+   judgment additionally requires the head noun in the product
+   description (or an HTS hit, or near-full phrase overlap) before a
+   candidate may count toward Potential/High risk. */
+function headNoun(nameTokens: string[]): string | null {
+  const SHORT_OK = new Set(["bag", "rod", "bar", "oil", "tin", "zinc"]);
+  for (let i = nameTokens.length - 1; i >= 0; i--) {
+    const t = nameTokens[i];
+    if (!GENERIC_TOKENS.has(t) && (t.length >= 4 || SHORT_OK.has(t))) return t;
+  }
+  return null;
+}
+
+type Judgment = { downgraded: boolean; contradiction: boolean; reason: string };
+
+function judgeScope(
+  nameTokens: string[],
+  scopeText: string | null,
+  inTokens: Set<string>,
+  rawInTokens: Set<string>,
+  hit: boolean,
+  overlap: number
+): Judgment {
+  const head = headNoun(nameTokens);
+  const headPresent = head !== null && inTokens.has(head);
+  const scopeTokens = new Set([...nameTokens, ...tokens(scopeText ?? "")]);
+
+  for (const rule of NEGATIVE_RULES) {
+    if (
+      rule.scope.some((s) => scopeTokens.has(s)) &&
+      rule.contradict.some((c) => rawInTokens.has(c)) &&
+      !headPresent
+    ) {
+      return { downgraded: true, contradiction: true, reason: rule.reason };
+    }
+  }
+
+  if (!hit && !headPresent && overlap < 0.75) {
+    return {
+      downgraded: true,
+      contradiction: false,
+      reason:
+        `Retrieved by keyword overlap only; the order's defining product term` +
+        (head ? ` ("${head}")` : "") +
+        ` does not appear in the description and no HTS reference matched. ` +
+        `Insufficient information to treat this as a scope match.`,
+    };
+  }
+  return {
+    downgraded: false,
+    contradiction: false,
+    reason: hit
+      ? "HTS reference overlaps the order's listed HTS numbers and product language is consistent."
+      : "Product description contains the order's defining product term.",
+  };
+}
+
 export function checkAdCvdRisk(
   watch: WatchEntry[],
   input: AdCvdCheckInput,
@@ -172,7 +278,8 @@ export function checkAdCvdRisk(
   const htsDigits = digits(input.hts);
   const originMissing = origin.length === 0;
 
-  const inTokens = new Set(tokens(product));
+  const rawInTokens = new Set(tokens(product));
+  const inTokens = new Set(rawInTokens);
   for (const t of [...inTokens]) {
     for (const syn of SYNONYMS[t] ?? []) inTokens.add(syn);
   }
@@ -195,8 +302,14 @@ export function checkAdCvdRisk(
 
     // Strong: product language directly overlaps the order's product language
     // (phrase hit), or HTS + keyword converge. Either => high-risk scope match.
-    const strong = phraseHit || overlap >= 0.75 || (hit && overlap >= 0.5);
-    const scope_match: ScopeMatch = hit || phraseHit ? "potential" : "review";
+    const judgment = judgeScope(kwTokens, w.scope_summary, inTokens, rawInTokens, hit, overlap);
+    const strong =
+      !judgment.downgraded && (phraseHit || overlap >= 0.75 || (hit && overlap >= 0.5));
+    const scope_match: ScopeMatch = judgment.downgraded
+      ? "none"
+      : hit || phraseHit
+        ? "potential"
+        : "review";
 
     // Layer 2: attach registry evidence by case number.
     const evidence: RegistryEvidence[] = [];
@@ -215,14 +328,20 @@ export function checkAdCvdRisk(
       hts_prefix: w.hts_prefix,
       status: w.status,
       scope_match,
+      match_reason: judgment.reason,
       scope_summary: w.scope_summary,
       exclusions: w.exclusions,
       last_verified: w.last_verified,
       evidence,
     });
     // stash signal strength for ranking (non-enumerable not needed; recompute below)
-    (matches[matches.length - 1] as AdCvdMatch & { _strong?: boolean })._strong = strong;
-    (matches[matches.length - 1] as AdCvdMatch & { _overlap?: number })._overlap = overlap;
+    const pushed = matches[matches.length - 1] as AdCvdMatch & {
+      _strong?: boolean; _overlap?: number; _downgraded?: boolean; _contradiction?: boolean;
+    };
+    pushed._strong = strong;
+    pushed._overlap = overlap;
+    pushed._downgraded = judgment.downgraded;
+    pushed._contradiction = judgment.contradiction;
   }
 
   /* Layer 1b: full census (ad_cvd_cases, customs_v31) — match product
@@ -245,17 +364,26 @@ export function checkAdCvdRisk(
       const refs = (ev.hts_references ?? "").split(",").map((s) => s.trim());
       const hit = refs.some((r) => htsHit(htsDigits, r));
       /* Distinctive-token hit: user typed one specific word (tire, shrimp,
-         quartz) that appears in the order's product name. */
-      const GENERIC = GENERIC_TOKENS;
+         quartz) that appears in the order's product name. Retrieval is
+         deliberately broader than the scope judgment: container/state
+         words (empty/case/box) may retrieve a candidate, but judgeScope
+         then downgrades it unless the defining product term or an HTS
+         reference actually matches. */
+      const RETRIEVAL_GENERIC = new Set(
+        [...GENERIC_TOKENS].filter(
+          (t) => !["empty", "hard", "case", "box", "container"].includes(t)
+        )
+      );
       const SHORT_OK = new Set(["bag", "rod", "bar", "oil", "tin", "zinc"]);
       const distinctive = nameTokens.some(
         (t) =>
           inTokens.has(t) &&
-          !GENERIC.has(t) &&
+          !RETRIEVAL_GENERIC.has(t) &&
           (t.length >= 4 || SHORT_OK.has(t))
       );
-      if (!(hit || distinctive || (overlap >= 0.5 && nameTokens.some((t) => inTokens.has(t) && !GENERIC.has(t))))) continue;
-      const strong = overlap >= 0.75 || (hit && overlap >= 0.5);
+      if (!(hit || distinctive || (overlap >= 0.5 && nameTokens.some((t) => inTokens.has(t) && !GENERIC_TOKENS.has(t))))) continue;
+      const judgment = judgeScope(nameTokens, ev.scope_summary, inTokens, rawInTokens, hit, overlap);
+      const strong = !judgment.downgraded && (overlap >= 0.75 || (hit && overlap >= 0.5));
       matches.push({
         product_keyword: ev.product_name,
         case_numbers: ev.case_number,
@@ -263,38 +391,61 @@ export function checkAdCvdRisk(
         origin: ev.country,
         hts_prefix: refs[0] ?? null,
         status: ev.status,
-        scope_match: hit || overlap >= 0.75 ? "potential" : "review",
+        scope_match: judgment.downgraded
+          ? "none"
+          : hit || overlap >= 0.75
+            ? "potential"
+            : "review",
+        match_reason: judgment.reason,
         scope_summary: ev.scope_summary,
         exclusions: ev.exclusions,
         last_verified: ev.last_verified_at,
         evidence: [ev],
       });
-      (matches[matches.length - 1] as AdCvdMatch & { _strong?: boolean })._strong = strong;
-      (matches[matches.length - 1] as AdCvdMatch & { _overlap?: number })._overlap = overlap;
+      const pushed = matches[matches.length - 1] as AdCvdMatch & {
+        _strong?: boolean; _overlap?: number; _downgraded?: boolean; _contradiction?: boolean;
+      };
+      pushed._strong = strong;
+      pushed._overlap = overlap;
+      pushed._downgraded = judgment.downgraded;
+      pushed._contradiction = judgment.contradiction;
     }
   }
 
+  type Stash = AdCvdMatch & {
+    _strong?: boolean; _overlap?: number; _downgraded?: boolean; _contradiction?: boolean;
+  };
   matches.sort((a, b) => {
-    const sa = (a as AdCvdMatch & { _strong?: boolean })._strong ? 0 : 1;
-    const sb = (b as AdCvdMatch & { _strong?: boolean })._strong ? 0 : 1;
+    const da = (a as Stash)._downgraded ? 1 : 0;
+    const db = (b as Stash)._downgraded ? 1 : 0;
+    if (da !== db) return da - db;
+    const sa = (a as Stash)._strong ? 0 : 1;
+    const sb = (b as Stash)._strong ? 0 : 1;
     if (sa !== sb) return sa - sb;
     const ra = a.scope_match === "potential" ? 0 : 1;
     const rb = b.scope_match === "potential" ? 0 : 1;
     if (ra !== rb) return ra - rb;
-    const oa = (a as AdCvdMatch & { _overlap?: number })._overlap ?? 0;
-    const ob = (b as AdCvdMatch & { _overlap?: number })._overlap ?? 0;
+    const oa = (a as Stash)._overlap ?? 0;
+    const ob = (b as Stash)._overlap ?? 0;
     return ob - oa;
   });
 
   let risk: RiskLevel = "no_case";
   let recommended_action: AdCvdCheckResult["recommended_action"] = "none";
 
-  const hasOrder = matches.some((m) => m.status === "order_in_place");
-  const strongOrder = matches.some(
-    (m) => m.status === "order_in_place" && (m as AdCvdMatch & { _strong?: boolean })._strong
+  /* Only candidates that survived the scope judgment count toward risk.
+     Downgraded (retrieval-only) candidates are listed with their reason
+     but never raise the level: an affirmative contradiction means the
+     described good does not meet the scope conditions (no_case); a
+     keyword-only retrieval without the defining term means we cannot
+     tell yet (insufficient_info). */
+  const judged = matches.filter((m) => !(m as Stash)._downgraded);
+  const hasOrder = judged.some((m) => m.status === "order_in_place");
+  const strongOrder = judged.some(
+    (m) => m.status === "order_in_place" && (m as Stash)._strong
   );
 
-  if (matches.length > 0) {
+  if (judged.length > 0) {
     if (originMissing) {
       risk = "possible";
       recommended_action = "screen_before_quote";
@@ -306,6 +457,14 @@ export function checkAdCvdRisk(
       recommended_action = "scope_review";
     } else {
       risk = "possible";
+      recommended_action = "screen_before_quote";
+    }
+  } else if (matches.length > 0) {
+    if (matches.every((m) => (m as Stash)._contradiction)) {
+      risk = "no_case";
+      recommended_action = "none";
+    } else {
+      risk = "insufficient_info";
       recommended_action = "screen_before_quote";
     }
   }
@@ -321,9 +480,17 @@ export function checkAdCvdRisk(
 
   // Why: explain the basis in one honest sentence.
   let why: string;
-  if (risk === "no_case") {
+  if (risk === "no_case" && matches.length > 0) {
+    why =
+      `Candidate order(s) were retrieved by keyword overlap but the product description contradicts their scope conditions: ${matches[0].match_reason} ` +
+      `Scope is order-specific — this is a screening result, not a determination.`;
+  } else if (risk === "no_case") {
     why =
       "No order in the census matched this product and origin by product language or HTS reference. Scope is order-specific and HTS alone never determines coverage — a no-match is a screening result, not a determination.";
+  } else if (risk === "insufficient_info") {
+    why =
+      `Insufficient information: candidate order(s) were retrieved by keyword overlap only, without the order's defining product term or an HTS match (${matches[0].case_numbers ?? matches[0].product_keyword}). ` +
+      `Add the product's material, form, and use — or its HTS code — and screen again before quoting.`;
   } else {
     const top = matches[0];
     const signals: string[] = [];
@@ -349,7 +516,9 @@ export function checkAdCvdRisk(
     manufacturer: input.manufacturer?.trim() || null,
     exporter: input.exporter?.trim() || null,
     matches: matches.slice(0, 12).map(({ ...m }) => {
-      const { _strong, _overlap, ...rest } = m as AdCvdMatch & { _strong?: boolean; _overlap?: number };
+      const { _strong, _overlap, _downgraded, _contradiction, ...rest } = m as AdCvdMatch & {
+        _strong?: boolean; _overlap?: number; _downgraded?: boolean; _contradiction?: boolean;
+      };
       return rest;
     }),
     why,
