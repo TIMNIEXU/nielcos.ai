@@ -1983,6 +1983,8 @@
     "searchLabel": "Product or HTS code",
     "searchPh": "e.g. paper labels or 4821.10.4000",
     "clearSearch": "Clear",
+    "acNote10": "10-digit statistical codes — select to look up the duty rate",
+    "acNote8": "8-digit schedule lines — select to look up the duty rate",
     "lookup": "Look up rate",
     "lookingUp": "Looking up…",
     "needInput": "Enter a product name or HTS code first.",

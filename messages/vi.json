@@ -1983,6 +1983,8 @@
     "searchLabel": "Mã sản phẩm hoặc mã HTS",
     "searchPh": "ví dụ: nhãn giấy hoặc 4821.10.4000",
     "clearSearch": "Xóa",
+    "acNote10": "Mã thống kê 10 chữ số — chọn để tra thuế suất",
+    "acNote8": "Dòng biểu thuế 8 chữ số — chọn để tra thuế suất",
     "lookup": "Tỷ lệ tra cứu",
     "lookingUp": "Ngước nhìn lên…",
     "needInput": "Hãy nhập tên sản phẩm hoặc mã HTS trước.",

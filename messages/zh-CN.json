@@ -1983,6 +1983,8 @@
     "searchLabel": "产品或 HTS 编码",
     "searchPh": "例如：paper labels 或 4821.10.4000",
     "clearSearch": "清除",
+    "acNote10": "10 位统计编码 — 点选查询税率",
+    "acNote8": "8 位税则行 — 点选查询税率",
     "lookup": "查询税率",
     "lookingUp": "查询中…",
     "needInput": "请先输入产品名称或 HTS 编码。",

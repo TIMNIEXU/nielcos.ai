@@ -58,6 +58,10 @@ type Candidate = {
   score: number;
 };
 
+/* HTS autocomplete row: 10-digit statistical code (or 8-digit schedule
+   line before customs_v35 is seeded) + full description path. */
+type AcItem = { hts_no: string; description: string; unit?: string };
+
 type DutyLine = {
   code: string;
   label: string;
@@ -131,6 +135,21 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
   const [importMsg, setImportMsg] = useState("");
   const [copied, setCopied] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
+  /* Flexport-style HTS autocomplete: typing 4–9 digits opens a dropdown
+     of matching 10-digit codes; selecting one fills it and looks up. */
+  const [acItems, setAcItems] = useState<AcItem[]>([]);
+  const [acSource, setAcSource] = useState("");
+  const [acOpen, setAcOpen] = useState(false);
+  const [acIndex, setAcIndex] = useState(-1);
+  const acTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const acSeq = useRef(0);
+  const closeAc = () => {
+    if (acTimer.current) clearTimeout(acTimer.current);
+    acSeq.current++;
+    setAcOpen(false);
+    setAcItems([]);
+    setAcIndex(-1);
+  };
 
   const zh = isZhLocale(locale);
   const searchParams = useSearchParams();
@@ -384,7 +403,70 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
     }
   };
 
-  const doLookup = () => lookupWithText(query);
+  const doLookup = () => {
+    closeAc();
+    lookupWithText(query);
+  };
+
+  /* Digits-only autocomplete (product names keep submit search).
+     Debounced 200ms; stale responses dropped via sequence counter. */
+  const onQueryChange = (v: string) => {
+    setQuery(v);
+    if (resultValid || hts) { clearResult(); setLookupMsg(""); }
+    const digits = v.replace(/[^0-9]/g, "");
+    if (!/^[\d.\s]+$/.test(v.trim()) || digits.length < 4 || digits.length >= 10) {
+      closeAc();
+      return;
+    }
+    if (acTimer.current) clearTimeout(acTimer.current);
+    const seq = ++acSeq.current;
+    acTimer.current = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/public/hts-autocomplete?prefix=${digits}`);
+        const data = await res.json();
+        if (seq !== acSeq.current) return;
+        const items: AcItem[] = data.results ?? [];
+        setAcItems(items);
+        setAcSource(data.source ?? "");
+        setAcIndex(-1);
+        setAcOpen(items.length > 0);
+      } catch {
+        if (seq === acSeq.current) closeAc();
+      }
+    }, 200);
+  };
+
+  const selectAc = (item: AcItem) => {
+    closeAc();
+    setQuery(item.hts_no);
+    setCandidates([]);
+    void lookupDirect(item.hts_no.replace(/[^0-9]/g, ""));
+  };
+
+  const onQueryKeyDown = (e: React.KeyboardEvent) => {
+    if (acOpen && acItems.length > 0) {
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        setAcIndex((i) => Math.min(i + 1, acItems.length - 1));
+        return;
+      }
+      if (e.key === "ArrowUp") {
+        e.preventDefault();
+        setAcIndex((i) => Math.max(i - 1, -1));
+        return;
+      }
+      if (e.key === "Escape") {
+        closeAc();
+        return;
+      }
+      if (e.key === "Enter" && acIndex >= 0) {
+        e.preventDefault();
+        selectAc(acItems[acIndex]);
+        return;
+      }
+    }
+    if (e.key === "Enter") doLookup();
+  };
 
   const pickCandidate = async (c: Candidate) => {
     setQuery(c.hts_no);
@@ -448,7 +530,7 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
     setSuggestions([]); setMfnRate(null); setMfnText(""); setMfnSpecific(null); setQty("");
     setSpecialRates([]); setProgram("");
     setMetalSel(""); setMetalWeight(""); setMetalOrigin(""); setUsContent("");
-    setImportMsg(""); setCopied(false); setResultValid(false);
+    setImportMsg(""); setCopied(false); setResultValid(false); closeAc();
   };
 
   const sendResults = async () => {
@@ -516,26 +598,59 @@ function DutyEstimatorInner({ t, locale }: { t: T; locale: string }) {
           {/* product / HTS search */}
           <div>
             <label className={lblCls}>{t.searchLabel}</label>
-            <div className="relative">
+            <div
+              className="relative"
+              onBlur={(e) => {
+                if (!e.currentTarget.contains(e.relatedTarget as Node)) closeAc();
+              }}
+            >
               <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint">⌕</span>
               <input
                 value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value);
-                  if (resultValid || hts) { clearResult(); setLookupMsg(""); }
-                }}
-                onKeyDown={(e) => e.key === "Enter" && doLookup()}
+                onChange={(e) => onQueryChange(e.target.value)}
+                onKeyDown={onQueryKeyDown}
                 placeholder={t.searchPh}
+                role="combobox"
+                aria-expanded={acOpen}
+                aria-controls="hts-autocomplete"
+                autoComplete="off"
                 className={`${inputCls} pl-10 pr-10`}
               />
               {query && (
                 <button
-                  onClick={() => { setQuery(""); setCandidates([]); clearResult(); setLookupMsg(""); }}
+                  onClick={() => { setQuery(""); setCandidates([]); clearResult(); setLookupMsg(""); closeAc(); }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-faint hover:text-ink"
                   aria-label={t.clearSearch}
                 >
                   ✕
                 </button>
+              )}
+              {acOpen && acItems.length > 0 && (
+                <div
+                  id="hts-autocomplete"
+                  role="listbox"
+                  className="absolute left-0 right-0 top-full z-30 mt-1.5 max-h-80 overflow-y-auto rounded-xl border border-line bg-white shadow-lg"
+                >
+                  <p className="border-b border-line px-4 py-2 text-[11.5px] font-semibold text-faint">
+                    {acSource === "statistical" ? t.acNote10 : t.acNote8}
+                  </p>
+                  {acItems.map((item, i) => (
+                    <button
+                      key={item.hts_no}
+                      role="option"
+                      aria-selected={i === acIndex}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setAcIndex(i)}
+                      onClick={() => selectAc(item)}
+                      className={`block w-full border-b border-line/60 px-4 py-2.5 text-left text-[13px] leading-snug last:border-b-0 ${
+                        i === acIndex ? "bg-brand-tint/70" : "bg-white"
+                      }`}
+                    >
+                      <span className="font-mono font-bold text-brand">{item.hts_no}</span>
+                      <span className="text-ink-soft">: {item.description}</span>
+                    </button>
+                  ))}
+                </div>
               )}
             </div>
             <button

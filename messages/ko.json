@@ -1983,6 +1983,8 @@
     "searchLabel": "제품명 또는 HTS 코드",
     "searchPh": "예: 종이 라벨 또는 4821.10.4000",
     "clearSearch": "지우기",
+    "acNote10": "10자리 통계 코드 — 선택하여 세율 조회",
+    "acNote8": "8자리 세율표 항목 — 선택하여 세율 조회",
     "lookup": "조회율",
     "lookingUp": "하늘을 올려다보니…",
     "needInput": "먼저 제품명이나 HTS 코드를 입력하십시오.",
