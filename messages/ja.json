@@ -460,6 +460,10 @@
     "tryIt": "オープンワークスペース"
   },
   "nav": {
+    "register": "無料登録",
+    "memberLogin": "会員ログイン",
+    "myBusiness": "マイビジネス",
+    "orderNow": "オンライン注文",
     "contact": "お問い合わせ",
     "demo": "デモのお申し込み",
     "home": "ホーム",

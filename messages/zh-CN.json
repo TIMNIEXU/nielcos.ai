@@ -460,6 +460,10 @@
     "tryIt": "进入工作台"
   },
   "nav": {
+    "register": "免费注册",
+    "memberLogin": "会员登录",
+    "myBusiness": "我的业务",
+    "orderNow": "在线下单",
     "contact": "联系",
     "demo": "预约演示",
     "home": "首页",

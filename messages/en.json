@@ -460,6 +460,10 @@
     "tryIt": "Open workspace"
   },
   "nav": {
+    "register": "Free sign up",
+    "memberLogin": "Member login",
+    "myBusiness": "My business",
+    "orderNow": "Order now",
     "contact": "Contact",
     "demo": "Request a demo",
     "home": "Home",

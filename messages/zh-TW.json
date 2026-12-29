@@ -460,6 +460,10 @@
     "tryIt": "進入工作臺"
   },
   "nav": {
+    "register": "免費註冊",
+    "memberLogin": "會員登入",
+    "myBusiness": "我的業務",
+    "orderNow": "線上下單",
     "contact": "聯繫",
     "demo": "預約演示",
     "home": "首頁",

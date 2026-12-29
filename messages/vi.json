@@ -460,6 +460,10 @@
     "tryIt": "Không gian làm việc mở"
   },
   "nav": {
+    "register": "Đăng ký miễn phí",
+    "memberLogin": "Đăng nhập thành viên",
+    "myBusiness": "Việc của tôi",
+    "orderNow": "Đặt hàng trực tuyến",
     "contact": "Liên hệ",
     "demo": "Yêu cầu xem bản demo",
     "home": "Trang chủ",
